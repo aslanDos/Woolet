@@ -1,9 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart' show SemanticsRole;
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:woolet/app/navigation/app_section.dart';
 import 'package:woolet/shared/constants/app_constants.dart';
+
+const _tabPillWidth = 56.0;
+const _tabTransitionCurve = Curves.easeOutCubic;
+
+// Keep the pill and tab colors on the same timing.
+Duration _tabTransitionDuration(BuildContext context) =>
+    MediaQuery.disableAnimationsOf(context)
+    ? Duration.zero
+    : const Duration(milliseconds: 220);
 
 /// Hosts the shared navigation bar around the currently visible tab.
 /// GoRouter owns the selected tab and keeps each tab's navigation stack.
@@ -27,19 +37,31 @@ class AppShell extends StatelessWidget {
               role: SemanticsRole.tabBar,
               container: true,
               explicitChildNodes: true,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Stack(
                 children: [
-                  for (final section in AppSection.values)
-                    Expanded(
-                      child: _Tab(
-                        key: ValueKey(section),
-                        section: section,
-                        selected: section.index == navigationShell.currentIndex,
-                        // Restore the last route when returning to a tab.
-                        onTap: () => navigationShell.goBranch(section.index),
-                      ),
-                    ),
+                  Positioned(
+                    top: AppSpacings.space14,
+                    left: 0,
+                    right: 0,
+                    child: _TabIndicator(index: navigationShell.currentIndex),
+                  ),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (final section in AppSection.values)
+                        Expanded(
+                          child: _Tab(
+                            key: ValueKey(section),
+                            section: section,
+                            selected:
+                                section.index == navigationShell.currentIndex,
+                            // Restore the last route when returning to a tab.
+                            onTap: () =>
+                                navigationShell.goBranch(section.index),
+                          ),
+                        ),
+                    ],
+                  ),
                 ],
               ),
             ),
@@ -50,7 +72,42 @@ class AppShell extends StatelessWidget {
   }
 }
 
-class _Tab extends StatelessWidget {
+class _TabIndicator extends StatelessWidget {
+  const _TabIndicator({required this.index});
+
+  final int index;
+
+  @override
+  Widget build(BuildContext context) {
+    final tabCount = AppSection.values.length;
+
+    // Move a tab-width slot so the pill stays centered under each icon.
+    return IgnorePointer(
+      child: AnimatedAlign(
+        alignment: AlignmentDirectional(2 * index / (tabCount - 1) - 1, 0),
+        duration: _tabTransitionDuration(context),
+        curve: _tabTransitionCurve,
+        child: FractionallySizedBox(
+          widthFactor: 1 / tabCount,
+          child: Center(
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                color: Theme.of(context).colorScheme.secondaryContainer,
+                shape: const StadiumBorder(),
+              ),
+              child: const SizedBox(
+                width: _tabPillWidth,
+                height: AppSizes.size32,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Tab extends StatefulWidget {
   const _Tab({
     required this.section,
     required this.selected,
@@ -63,58 +120,107 @@ class _Tab extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
+  State<_Tab> createState() => _TabState();
+}
+
+class _TabState extends State<_Tab> {
+  bool _hasFocus = false;
+  bool _showFocusHighlight = false;
+
+  @override
   Widget build(BuildContext context) {
+    final section = widget.section;
+    final selected = widget.selected;
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final labelStyle = theme.textTheme.labelMedium!.copyWith(
-      color: selected ? colors.onSurface : colors.onSurfaceVariant,
-      fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
-      letterSpacing: 0,
-    );
+    final labelStyle = theme.textTheme.labelMedium!.copyWith(letterSpacing: 0);
 
-    return MergeSemantics(
-      child: Semantics(
-        role: SemanticsRole.tab,
-        label: section.label,
-        selected: selected,
-        child: InkWell(
-          onTap: onTap,
-          child: ExcludeSemantics(
-            child: Padding(
-              padding: const EdgeInsets.only(
-                top: AppSpacings.space14,
-                bottom: AppSpacings.space6,
+    // Expose one tab node with a label, selection state, and activation action.
+    return Semantics(
+      role: SemanticsRole.tab,
+      label: section.label,
+      selected: selected,
+      focusable: true,
+      focused: _hasFocus,
+      onTap: widget.onTap,
+      excludeSemantics: true,
+      child: FocusableActionDetector(
+        includeFocusSemantics: false,
+        mouseCursor: SystemMouseCursors.click,
+        shortcuts: const {
+          SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
+          SingleActivator(LogicalKeyboardKey.numpadEnter): ActivateIntent(),
+        },
+        actions: {
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) {
+              widget.onTap();
+              return null;
+            },
+          ),
+        },
+        onFocusChange: (focused) => setState(() => _hasFocus = focused),
+        onShowFocusHighlight: (show) =>
+            setState(() => _showFocusHighlight = show),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onTap,
+          child: Padding(
+            padding: const EdgeInsets.only(
+              top: AppSpacings.space14,
+              bottom: AppSpacings.space6,
+            ),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(end: selected ? 1.0 : 0.0),
+              duration: _tabTransitionDuration(context),
+              curve: _tabTransitionCurve,
+              child: SvgPicture.asset(
+                section.iconAsset,
+                width: AppSizes.size24,
+                height: AppSizes.size24,
               ),
-              child: Column(
+              builder: (context, selection, icon) => Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  AnimatedContainer(
-                    duration: MediaQuery.disableAnimationsOf(context)
-                        ? Duration.zero
-                        : const Duration(milliseconds: 160),
-                    width: 56,
+                  Container(
+                    width: _tabPillWidth,
                     height: AppSizes.size32,
                     alignment: Alignment.center,
                     decoration: ShapeDecoration(
-                      color: selected
-                          ? colors.secondaryContainer
-                          : Colors.transparent,
-                      shape: const StadiumBorder(),
+                      // Keep a visible focus ring for keyboard navigation.
+                      shape: StadiumBorder(
+                        side: _showFocusHighlight
+                            ? BorderSide(color: colors.tertiary, width: 2)
+                            : BorderSide.none,
+                      ),
                     ),
-                    child: SvgPicture.asset(
-                      section.iconAsset,
-                      width: AppSizes.size24,
-                      height: AppSizes.size24,
+                    child: ColorFiltered(
                       colorFilter: ColorFilter.mode(
-                        selected ? colors.onSecondaryContainer : colors.outline,
+                        Color.lerp(
+                          colors.outline,
+                          colors.onSecondaryContainer,
+                          selection,
+                        )!,
                         BlendMode.srcIn,
                       ),
+                      child: icon!,
                     ),
                   ),
                   const SizedBox(height: AppSpacings.space4),
                   Text(
                     section.label,
-                    style: labelStyle,
+                    style: labelStyle.copyWith(
+                      color: Color.lerp(
+                        colors.onSurfaceVariant,
+                        colors.onSurface,
+                        selection,
+                      ),
+                      fontWeight: FontWeight.lerp(
+                        FontWeight.w400,
+                        FontWeight.w700,
+                        selection,
+                      ),
+                    ),
                     textAlign: TextAlign.center,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

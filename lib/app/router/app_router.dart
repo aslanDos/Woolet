@@ -1,9 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:woolet/app/navigation/app_section.dart';
 import 'package:woolet/app/navigation/app_shell.dart';
 import 'package:woolet/app/router/app_routes.dart';
+import 'package:woolet/features/account/pages/accounts_page.dart';
+import 'package:woolet/features/analytics/pages/analytics_page.dart';
 import 'package:woolet/features/auth/pages/splash_page.dart';
+import 'package:woolet/features/home/pages/home_page.dart';
+import 'package:woolet/features/services/pages/services_page.dart';
 
 final GoRouter appRouter = GoRouter(
   // Open the main shell while the authentication startup flow is pending.
@@ -24,7 +27,12 @@ final GoRouter appRouter = GoRouter(
               GoRoute(
                 path: section.path,
                 name: section.name,
-                builder: (context, state) => _SectionPage(section: section),
+                builder: (context, state) => switch (section) {
+                  AppSection.home => const HomePage(),
+                  AppSection.analytics => const AnalyticsPage(),
+                  AppSection.accounts => const AccountsPage(),
+                  AppSection.services => const ServicesPage(),
+                },
               ),
             ],
           ),
@@ -32,22 +40,3 @@ final GoRouter appRouter = GoRouter(
     ),
   ],
 );
-
-/// Temporary root content. Replace each branch with its feature page.
-class _SectionPage extends StatelessWidget {
-  const _SectionPage({required this.section});
-
-  final AppSection section;
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      child: Center(
-        child: Text(
-          section.label,
-          style: Theme.of(context).textTheme.headlineSmall,
-        ),
-      ),
-    );
-  }
-}

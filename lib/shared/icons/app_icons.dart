@@ -6,5 +6,7 @@ abstract final class AppIcons {
   static const house = '$_lucide/house.svg';
   static const chartNoAxesCombined = '$_lucide/chart-no-axes-combined.svg';
   static const wallet = '$_lucide/wallet.svg';
+  static const blocks = '$_lucide/blocks.svg';
+
   static const goal = '$_lucide/goal.svg';
 }
