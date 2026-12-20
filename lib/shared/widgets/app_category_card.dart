@@ -10,13 +10,15 @@ class AppCategoryCard extends StatelessWidget {
     this.iconColor,
     this.iconBackgroundColor,
     super.key,
-  }) : _stacked = false;
+  }) : _stacked = false,
+       onTap = null;
 
   const AppCategoryCard.stacked({
     required this.iconAsset,
     required this.child,
     this.iconColor,
     this.iconBackgroundColor,
+    this.onTap,
     super.key,
   }) : _stacked = true;
 
@@ -24,6 +26,7 @@ class AppCategoryCard extends StatelessWidget {
   final Widget child;
   final Color? iconColor;
   final Color? iconBackgroundColor;
+  final VoidCallback? onTap;
   final bool _stacked;
 
   @override
@@ -49,36 +52,46 @@ class AppCategoryCard extends StatelessWidget {
       ),
     );
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(
+        _stacked ? AppRadiuses.radius24 : AppRadiuses.radius16,
+      ),
+      side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.5)),
+    );
+    final content = Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacings.space16,
+        vertical: AppSpacings.space12,
+      ),
+      child: _stacked
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                icon,
+                const SizedBox(height: AppSpacings.space8),
+                child,
+              ],
+            )
+          : Row(
+              children: [
+                icon,
+                const SizedBox(width: AppSpacings.space12),
+                Expanded(child: child),
+              ],
+            ),
+    );
+
+    if (onTap case final onTap?) {
+      return Material(
         color: colors.surface,
-        borderRadius: BorderRadius.circular(
-          _stacked ? AppRadiuses.radius24 : AppRadiuses.radius16,
-        ),
-        border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.5)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacings.space16,
-          vertical: AppSpacings.space12,
-        ),
-        child: _stacked
-            ? Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  icon,
-                  const SizedBox(height: AppSpacings.space8),
-                  child,
-                ],
-              )
-            : Row(
-                children: [
-                  icon,
-                  const SizedBox(width: AppSpacings.space12),
-                  Expanded(child: child),
-                ],
-              ),
-      ),
+        shape: shape,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(onTap: onTap, child: content),
+      );
+    }
+    return DecoratedBox(
+      decoration: ShapeDecoration(color: colors.surface, shape: shape),
+      child: content,
     );
   }
 }

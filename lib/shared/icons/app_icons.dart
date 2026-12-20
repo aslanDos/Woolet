@@ -44,4 +44,5 @@ abstract final class AppIcons {
   static const palette = '$_lucide/palette.svg';
   static const refreshCw = '$_lucide/refresh-cw.svg';
   static const database = '$_lucide/database.svg';
+  static const dumbbell = '$_lucide/dumbbell.svg';
 }

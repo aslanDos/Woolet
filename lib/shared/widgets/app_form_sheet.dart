@@ -23,14 +23,18 @@ class AppFormSheet extends StatelessWidget {
     required this.title,
     required this.preferredHeight,
     required this.body,
-    required this.footer,
+    this.headerAction,
+    this.bodyHeader,
+    this.footer,
     super.key,
   });
 
   final String title;
   final double preferredHeight;
   final Widget body;
-  final Widget footer;
+  final Widget? headerAction;
+  final Widget? bodyHeader;
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +48,7 @@ class AppFormSheet extends StatelessWidget {
         padding: EdgeInsets.only(bottom: keyboardInset),
         child: SafeArea(
           top: false,
+          bottom: footer != null,
           minimum: EdgeInsets.only(
             bottom: keyboardInset > 0 ? AppSpacings.space12 : 0,
           ),
@@ -97,19 +102,33 @@ class AppFormSheet extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(width: AppSizes.size48),
+                    SizedBox(width: AppSizes.size48, child: headerAction),
                   ],
                 ),
+                if (bodyHeader case final header?)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacings.space8),
+                    child: header,
+                  ),
                 Expanded(
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.symmetric(
                       vertical: AppSpacings.space8,
                     ),
-                    child: body,
+                    // In a list-only sheet, the bottom inset scrolls with the content.
+                    child: SafeArea(
+                      top: false,
+                      left: false,
+                      right: false,
+                      bottom: footer == null,
+                      child: body,
+                    ),
                   ),
                 ),
-                const SizedBox(height: AppSpacings.space8),
-                footer,
+                if (footer case final footer?) ...[
+                  const SizedBox(height: AppSpacings.space8),
+                  footer,
+                ],
               ],
             ),
           ),

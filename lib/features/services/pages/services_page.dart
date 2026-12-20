@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:woolet/app/theme/app_colors.dart';
+import 'package:woolet/features/category/widgets/categories_sheet.dart';
 import 'package:woolet/shared/constants/app_constants.dart';
 import 'package:woolet/shared/icons/app_icons.dart';
 import 'package:woolet/shared/widgets/app_category_card.dart';
@@ -22,10 +23,12 @@ class ServicesPage extends StatelessWidget {
       String iconAsset, {
       required Color tint,
       required Color background,
+      VoidCallback? onTap,
     }) => AppCategoryCard.stacked(
       iconAsset: iconAsset,
       iconColor: tint,
       iconBackgroundColor: background,
+      onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -43,6 +46,7 @@ class ServicesPage extends StatelessWidget {
         AppIcons.folder,
         tint: colors.tertiary,
         background: colors.secondaryContainer,
+        onTap: () => showCategoriesSheet(context),
       ),
       card(
         'Валюты',
