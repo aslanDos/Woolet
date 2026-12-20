@@ -9,6 +9,7 @@ import 'package:woolet/shared/icons/app_icons.dart';
 import 'package:woolet/shared/widgets/app_action_button.dart';
 import 'package:woolet/shared/widgets/app_balance_card.dart';
 import 'package:woolet/shared/widgets/app_section_header.dart';
+import 'package:woolet/shared/widgets/app_tab_header.dart';
 
 class AccountsPage extends StatelessWidget {
   const AccountsPage({super.key});
@@ -16,32 +17,18 @@ class AccountsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accounts = context.watch<AccountsCubit>().state;
-    final text = Theme.of(context).textTheme;
 
     return SafeArea(
       bottom: false,
       child: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacings.space16,
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Text('Счета', style: text.headlineLarge),
-                  ),
-                ),
-                const SizedBox(width: AppSpacings.space12),
-                AppActionButton(
-                  iconAsset: AppIcons.plus,
-                  tooltip: 'Добавить счёт',
-                  onPressed: () => showAccountFormSheet(context),
-                  tonal: true,
-                ),
-              ],
+          AppTabHeader(
+            title: 'Счета',
+            action: AppActionButton(
+              iconAsset: AppIcons.plus,
+              tooltip: 'Добавить счёт',
+              onPressed: () => showAccountFormSheet(context),
+              tonal: true,
             ),
           ),
           const SizedBox(height: AppSpacings.space24),

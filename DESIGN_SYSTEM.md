@@ -61,7 +61,7 @@ System font via the theme (Manrope). Localized copy, sentence case — never use
 | Role | Size / weight |
 |---|---|
 | Page title in an app bar | 16 w600, centred |
-| Big tab title (Services) | 28 w600 |
+| Top-level tab title | `headlineLarge`, 32 w700 |
 | Form row label | `titleSmall`, 14 w600 |
 | Prominent amount | `amountLarge`, 32 w700 with tabular digits |
 
@@ -71,6 +71,7 @@ All in `lib/shared/widgets/` unless noted.
 
 | Component | Use |
 |---|---|
+| [AppTabHeader](lib/shared/widgets/app_tab_header.dart) | Leading title for top-level tabs, with a minimum height of 48 and an optional trailing action. |
 | [AmountField](lib/shared/widgets/amount_field.dart) | Currency entry. Centre the number and currency symbol together, with the symbol directly after the number. Start at `0` and restore it when the field is cleared. |
 | [AccountSelector](lib/shared/widgets/account_selector.dart) | Account name, balance, and trailing chevron. Use the same row when composing a pair of transfer accounts. |
 | [AppSelectionRow](lib/shared/widgets/app_selection_row.dart) | Shared layout for selector rows, including [DateSelector](lib/shared/widgets/date_selector.dart) and the currency row. |

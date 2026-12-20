@@ -36,4 +36,12 @@ abstract final class AppIcons {
   static const gift = '$_lucide/gift.svg';
 
   static const goal = '$_lucide/goal.svg';
+  static const folder = '$_lucide/folder.svg';
+  static const coins = '$_lucide/coins.svg';
+  static const chartNoAxesColumnIncreasing =
+      '$_lucide/chart-no-axes-column-increasing.svg';
+  static const flag = '$_lucide/flag.svg';
+  static const palette = '$_lucide/palette.svg';
+  static const refreshCw = '$_lucide/refresh-cw.svg';
+  static const database = '$_lucide/database.svg';
 }
