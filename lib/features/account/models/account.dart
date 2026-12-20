@@ -1,4 +1,5 @@
 import 'package:intl/intl.dart';
+import 'package:woolet/app/theme/app_palette.dart';
 import 'package:woolet/shared/icons/app_icons.dart';
 
 enum AccountType {
@@ -41,7 +42,7 @@ enum AccountCurrency {
   static final _amountFormat = NumberFormat.decimalPattern('ru');
 }
 
-enum AccountColor { orange, peach, sand, green, blue, rose }
+typedef AccountColor = AppPaletteColor;
 
 class Account {
   const Account({

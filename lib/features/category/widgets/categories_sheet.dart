@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:woolet/app/theme/app_colors.dart';
+import 'package:woolet/features/category/models/category.dart';
+import 'package:woolet/features/category/state/categories_cubit.dart';
 import 'package:woolet/features/category/widgets/category_card.dart';
+import 'package:woolet/features/category/widgets/category_form_sheet.dart';
 import 'package:woolet/shared/constants/app_constants.dart';
 import 'package:woolet/shared/icons/app_icons.dart';
 import 'package:woolet/shared/widgets/app_circle_icon_button.dart';
@@ -13,8 +17,6 @@ Future<void> showCategoriesSheet(BuildContext context) =>
       builder: (_) => const CategoriesSheet(),
     );
 
-enum _CategoryGroup { expenses, income }
-
 class CategoriesSheet extends StatefulWidget {
   const CategoriesSheet({super.key});
 
@@ -23,7 +25,21 @@ class CategoriesSheet extends StatefulWidget {
 }
 
 class _CategoriesSheetState extends State<CategoriesSheet> {
-  _CategoryGroup _group = _CategoryGroup.expenses;
+  final _scrollController = ScrollController();
+  CategoryType _group = CategoryType.expenses;
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _addCategory() async {
+    final created = await showCategoryFormSheet(context, type: _group);
+    if (mounted && created == true && _scrollController.hasClients) {
+      _scrollController.jumpTo(0);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -42,8 +58,8 @@ class _CategoriesSheetState extends State<CategoriesSheet> {
       iconBackgroundColor: background,
     );
 
-    final categories = switch (_group) {
-      _CategoryGroup.expenses => [
+    final defaultCategories = switch (_group) {
+      CategoryType.expenses => [
         card(
           'Еда',
           AppIcons.utensils,
@@ -93,7 +109,7 @@ class _CategoriesSheetState extends State<CategoriesSheet> {
           status.infoBackground,
         ),
       ],
-      _CategoryGroup.income => [
+      CategoryType.income => [
         card(
           'Зарплата',
           AppIcons.banknote,
@@ -115,24 +131,42 @@ class _CategoriesSheetState extends State<CategoriesSheet> {
       ],
     };
 
+    final savedCategories = context.watch<CategoriesCubit>().state;
+    final categories = [
+      ...savedCategories.where((category) => category.type == _group).map((
+        category,
+      ) {
+        final palette = category.color.palette(context);
+        return card(
+          category.name,
+          category.iconAsset,
+          palette.ink,
+          palette.surface,
+        );
+      }),
+      ...defaultCategories,
+    ];
+
     return AppFormSheet(
       title: 'Категории',
       preferredHeight: 720,
+      scrollController: _scrollController,
       headerAction: AppCircleIconButton(
         iconAsset: AppIcons.plus,
         tooltip: 'Добавить категорию',
         iconColor: colors.tertiary,
         buttonSize: AppSizes.size48,
+        onPressed: _addCategory,
       ),
       bodyHeader: AppSegmentedControl(
         value: _group,
-        options: const {
-          _CategoryGroup.expenses: (
-            label: 'Расходы',
+        options: {
+          CategoryType.expenses: (
+            label: CategoryType.expenses.label,
             iconAsset: AppIcons.arrowUpRight,
           ),
-          _CategoryGroup.income: (
-            label: 'Доходы',
+          CategoryType.income: (
+            label: CategoryType.income.label,
             iconAsset: AppIcons.arrowDownLeft,
           ),
         },

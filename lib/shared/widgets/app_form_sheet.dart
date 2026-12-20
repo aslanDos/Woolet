@@ -25,6 +25,7 @@ class AppFormSheet extends StatelessWidget {
     required this.body,
     this.headerAction,
     this.bodyHeader,
+    this.scrollController,
     this.footer,
     super.key,
   });
@@ -34,6 +35,7 @@ class AppFormSheet extends StatelessWidget {
   final Widget body;
   final Widget? headerAction;
   final Widget? bodyHeader;
+  final ScrollController? scrollController;
   final Widget? footer;
 
   @override
@@ -112,6 +114,7 @@ class AppFormSheet extends StatelessWidget {
                   ),
                 Expanded(
                   child: SingleChildScrollView(
+                    controller: scrollController,
                     padding: const EdgeInsets.symmetric(
                       vertical: AppSpacings.space8,
                     ),

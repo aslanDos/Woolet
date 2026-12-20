@@ -7,6 +7,7 @@ import 'package:woolet/app/router/app_router.dart';
 import 'package:woolet/app/theme/app_theme.dart';
 import 'package:woolet/app/theme/app_theme_cubit.dart';
 import 'package:woolet/features/account/state/accounts_cubit.dart';
+import 'package:woolet/features/category/state/categories_cubit.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,6 +26,7 @@ Future<void> main() async {
       providers: [
         BlocProvider(create: (_) => AppThemeCubit(preferences)),
         BlocProvider(create: (_) => AccountsCubit(preferences)),
+        BlocProvider(create: (_) => CategoriesCubit(preferences)),
       ],
       child: const WooletApp(),
     ),

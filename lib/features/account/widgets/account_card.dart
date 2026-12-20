@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:woolet/app/theme/app_text_theme.dart';
 import 'package:woolet/features/account/models/account.dart';
-import 'package:woolet/features/account/widgets/account_palette.dart';
 import 'package:woolet/shared/constants/app_constants.dart';
 import 'package:woolet/shared/widgets/app_category_card.dart';
 

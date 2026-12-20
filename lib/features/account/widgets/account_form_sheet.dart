@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:woolet/features/account/models/account.dart';
 import 'package:woolet/features/account/state/accounts_cubit.dart';
-import 'package:woolet/features/account/widgets/account_palette.dart';
 import 'package:woolet/shared/constants/app_constants.dart';
 import 'package:woolet/shared/formatters/amount_parser.dart';
 import 'package:woolet/shared/icons/app_icons.dart';
