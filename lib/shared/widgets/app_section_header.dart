@@ -3,16 +3,18 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:woolet/shared/constants/app_constants.dart';
 import 'package:woolet/shared/icons/app_icons.dart';
 
-/// Labels a section. Supply an action label when a trailing link is needed.
+/// Labels a section with an optional count badge and trailing action.
 class AppSectionHeader extends StatelessWidget {
   const AppSectionHeader({
     required this.title,
+    this.count,
     this.actionLabel,
     this.onActionPressed,
     super.key,
   });
 
   final String title;
+  final int? count;
   final String? actionLabel;
   final VoidCallback? onActionPressed;
 
@@ -29,11 +31,38 @@ class AppSectionHeader extends StatelessWidget {
           Expanded(
             child: Semantics(
               header: true,
-              child: Text(
-                title,
-                style: theme.textTheme.titleMedium!.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+              child: Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      title,
+                      style: theme.textTheme.titleMedium!.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  if (count case final count?) ...[
+                    const SizedBox(width: AppSpacings.space8),
+                    DecoratedBox(
+                      decoration: ShapeDecoration(
+                        color: theme.colorScheme.secondaryContainer,
+                        shape: const StadiumBorder(),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacings.space10,
+                          vertical: AppSpacings.space2,
+                        ),
+                        child: Text(
+                          '$count',
+                          style: theme.textTheme.labelMedium!.copyWith(
+                            color: theme.colorScheme.onSecondaryContainer,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
           ),

@@ -7,11 +7,15 @@ class AppCategoryCard extends StatelessWidget {
   const AppCategoryCard({
     required this.iconAsset,
     required this.child,
+    this.iconColor,
+    this.iconBackgroundColor,
     super.key,
   });
 
   final String iconAsset;
   final Widget child;
+  final Color? iconColor;
+  final Color? iconBackgroundColor;
 
   @override
   Widget build(BuildContext context) {
@@ -24,8 +28,8 @@ class AppCategoryCard extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacings.space12,
-          vertical: AppSpacings.space8,
+          horizontal: AppSpacings.space16,
+          vertical: AppSpacings.space12,
         ),
         child: Row(
           children: [
@@ -34,14 +38,17 @@ class AppCategoryCard extends StatelessWidget {
               height: AppSizes.size40,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: colors.surfaceContainer,
+                color: iconBackgroundColor ?? colors.surfaceContainer,
                 borderRadius: BorderRadius.circular(AppRadiuses.radius12),
               ),
               child: SvgPicture.asset(
                 iconAsset,
                 width: AppSizes.size24,
                 height: AppSizes.size24,
-                colorFilter: ColorFilter.mode(colors.tertiary, BlendMode.srcIn),
+                colorFilter: ColorFilter.mode(
+                  iconColor ?? colors.tertiary,
+                  BlendMode.srcIn,
+                ),
                 excludeFromSemantics: true,
               ),
             ),

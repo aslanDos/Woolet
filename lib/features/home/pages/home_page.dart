@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:woolet/app/navigation/app_section.dart';
+import 'package:woolet/features/account/models/account.dart';
+import 'package:woolet/features/account/state/accounts_cubit.dart';
 import 'package:woolet/features/budget/widgets/budget_card.dart';
-import 'package:woolet/features/home/widgets/home_balance_card.dart';
 import 'package:woolet/features/home/widgets/home_cash_flow_summary.dart';
 import 'package:woolet/features/home/widgets/home_greeting_header.dart';
 import 'package:woolet/features/transaction/models/transaction_draft.dart';
@@ -12,6 +13,8 @@ import 'package:woolet/features/transaction/widgets/transaction_card.dart';
 import 'package:woolet/features/transaction/widgets/transaction_form_sheet.dart';
 import 'package:woolet/shared/constants/app_constants.dart';
 import 'package:woolet/shared/icons/app_icons.dart';
+import 'package:woolet/shared/widgets/app_action_button.dart';
+import 'package:woolet/shared/widgets/app_balance_card.dart';
 import 'package:woolet/shared/widgets/app_section_header.dart';
 
 class HomePage extends StatefulWidget {
@@ -32,14 +35,13 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final accounts = context.watch<AccountsCubit>().state;
     final navigationShell = StatefulNavigationShell.maybeOf(context);
-    final colors = Theme.of(context).colorScheme;
 
     return SafeArea(
       bottom: false,
       child: Column(
         children: [
-          const SizedBox(height: AppSpacings.space8),
           const HomeGreetingHeader(
             displayName: 'Aslan',
             hasUnreadNotifications: true,
@@ -49,9 +51,9 @@ class _HomePageState extends State<HomePage> {
               padding: const EdgeInsets.only(bottom: AppSpacings.space24),
               children: [
                 const SizedBox(height: AppSpacings.space24),
-                HomeBalanceCard(
-                  amount: '₸ 482 300',
-                  activeAccountsLabel: '3 активных счёта',
+                AppBalanceCard(
+                  amount: totalAccountBalance(accounts),
+                  activeAccountsLabel: activeAccountsLabel(accounts.length),
                   onAccountsPressed: navigationShell == null
                       ? null
                       : () =>
@@ -123,23 +125,10 @@ class _HomePageState extends State<HomePage> {
                 AppSpacings.space16,
                 AppSpacings.space16,
               ),
-              child: IconButton.filled(
+              child: AppActionButton(
                 onPressed: _addTransaction,
-                icon: SvgPicture.asset(
-                  AppIcons.plus,
-                  width: AppSizes.size24,
-                  height: AppSizes.size24,
-                  colorFilter: ColorFilter.mode(
-                    colors.onPrimary,
-                    BlendMode.srcIn,
-                  ),
-                ),
-                style: IconButton.styleFrom(
-                  fixedSize: const Size.square(AppSizes.size54),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppRadiuses.radius14),
-                  ),
-                ),
+                iconAsset: AppIcons.plus,
+                tooltip: 'Добавить операцию',
               ),
             ),
           ),

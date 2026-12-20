@@ -5,27 +5,46 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:woolet/shared/constants/app_constants.dart';
 
-typedef TransactionCategory = ({String label, String iconAsset});
+/// An icon or a color swatch with the value returned on selection.
+class AppPickerOption<T> {
+  const AppPickerOption.icon({
+    required this.value,
+    required this.label,
+    required String asset,
+  }) : iconAsset = asset,
+       swatch = null;
 
-/// Selects the category centered in a horizontal carousel.
-class TransactionCategoryPicker extends StatefulWidget {
-  const TransactionCategoryPicker({
-    required this.categories,
+  const AppPickerOption.color({
+    required this.value,
+    required this.label,
+    required ({Color ink, Color surface}) palette,
+  }) : iconAsset = null,
+       swatch = palette;
+
+  final T value;
+  final String label;
+  final String? iconAsset;
+  final ({Color ink, Color surface})? swatch;
+}
+
+/// Updates the selection as options pass through the center of the carousel.
+class AppOptionPicker<T> extends StatefulWidget {
+  const AppOptionPicker({
+    required this.options,
     required this.selected,
     required this.onChanged,
     super.key,
   });
 
-  final List<TransactionCategory> categories;
-  final TransactionCategory selected;
-  final ValueChanged<TransactionCategory> onChanged;
+  final List<AppPickerOption<T>> options;
+  final T selected;
+  final ValueChanged<T> onChanged;
 
   @override
-  State<TransactionCategoryPicker> createState() =>
-      _TransactionCategoryPickerState();
+  State<AppOptionPicker<T>> createState() => _AppOptionPickerState<T>();
 }
 
-class _TransactionCategoryPickerState extends State<TransactionCategoryPicker> {
+class _AppOptionPickerState<T> extends State<AppOptionPicker<T>> {
   late int _centeredIndex = _selectedIndex;
   late final _controller = PageController(
     initialPage: _centeredIndex,
@@ -34,12 +53,14 @@ class _TransactionCategoryPickerState extends State<TransactionCategoryPicker> {
   );
 
   int get _selectedIndex {
-    final index = widget.categories.indexOf(widget.selected);
+    final index = widget.options.indexWhere(
+      (option) => option.value == widget.selected,
+    );
     return index < 0 ? 0 : index;
   }
 
   @override
-  void didUpdateWidget(TransactionCategoryPicker oldWidget) {
+  void didUpdateWidget(AppOptionPicker<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (_selectedIndex == _centeredIndex) return;
 
@@ -60,10 +81,10 @@ class _TransactionCategoryPickerState extends State<TransactionCategoryPicker> {
   }
 
   void _selectCenteredPage(int index) {
-    if (index == _centeredIndex) return;
+    if (index == _centeredIndex || index >= widget.options.length) return;
     _centeredIndex = index;
     unawaited(HapticFeedback.selectionClick());
-    widget.onChanged(widget.categories[index]);
+    widget.onChanged(widget.options[index].value);
   }
 
   void _centerPage(int index, Duration duration) {
@@ -87,6 +108,10 @@ class _TransactionCategoryPickerState extends State<TransactionCategoryPicker> {
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : kThemeAnimationDuration;
+
+    final selection = widget.options.isEmpty
+        ? null
+        : widget.options[_selectedIndex];
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -113,13 +138,15 @@ class _TransactionCategoryPickerState extends State<TransactionCategoryPicker> {
                 child: PageView.builder(
                   controller: _controller,
                   allowImplicitScrolling: true,
-                  itemCount: widget.categories.length,
+                  itemCount: widget.options.length,
                   onPageChanged: _selectCenteredPage,
                   itemBuilder: (context, index) {
-                    final category = widget.categories[index];
-                    return _CategoryTile(
-                      category: category,
-                      selected: widget.selected == category,
+                    final option = widget.options[index];
+                    return _OptionTile(
+                      label: option.label,
+                      iconAsset: option.iconAsset,
+                      swatch: option.swatch,
+                      selected: option.value == widget.selected,
                       duration: duration,
                       onTap: () => _centerPage(index, duration),
                     );
@@ -127,31 +154,32 @@ class _TransactionCategoryPickerState extends State<TransactionCategoryPicker> {
                 ),
               ),
             ),
-            ExcludeSemantics(
-              child: AnimatedSwitcher(
-                duration: duration,
-                switchInCurve: Curves.easeOut,
-                switchOutCurve: Curves.easeIn,
-                transitionBuilder: (child, animation) => FadeTransition(
-                  opacity: animation,
-                  child: SlideTransition(
-                    position: Tween(
-                      begin: const Offset(0, 0.25),
-                      end: Offset.zero,
-                    ).animate(animation),
-                    child: child,
+            if (selection != null && selection.iconAsset != null)
+              ExcludeSemantics(
+                child: AnimatedSwitcher(
+                  duration: duration,
+                  switchInCurve: Curves.easeOut,
+                  switchOutCurve: Curves.easeIn,
+                  transitionBuilder: (child, animation) => FadeTransition(
+                    opacity: animation,
+                    child: SlideTransition(
+                      position: Tween(
+                        begin: const Offset(0, 0.25),
+                        end: Offset.zero,
+                      ).animate(animation),
+                      child: child,
+                    ),
                   ),
-                ),
-                child: Text(
-                  widget.selected.label,
-                  key: ValueKey(widget.selected),
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: colors.tertiary,
+                  child: Text(
+                    selection.label,
+                    key: ValueKey(widget.selected),
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: colors.tertiary,
+                    ),
                   ),
                 ),
               ),
-            ),
           ],
         ),
       ),
@@ -159,15 +187,19 @@ class _TransactionCategoryPickerState extends State<TransactionCategoryPicker> {
   }
 }
 
-class _CategoryTile extends StatelessWidget {
-  const _CategoryTile({
-    required this.category,
+class _OptionTile extends StatelessWidget {
+  const _OptionTile({
+    required this.label,
+    required this.iconAsset,
+    required this.swatch,
     required this.selected,
     required this.duration,
     required this.onTap,
   });
 
-  final TransactionCategory category;
+  final String label;
+  final String? iconAsset;
+  final ({Color ink, Color surface})? swatch;
   final bool selected;
   final Duration duration;
   final VoidCallback onTap;
@@ -175,8 +207,24 @@ class _CategoryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final Widget content;
+    if (iconAsset case final asset?) {
+      content = SvgPicture.asset(
+        asset,
+        width: AppSizes.size22,
+        height: AppSizes.size22,
+        colorFilter: ColorFilter.mode(
+          selected ? colors.tertiary : colors.onSurfaceVariant,
+          BlendMode.srcIn,
+        ),
+        excludeFromSemantics: true,
+      );
+    } else {
+      content = const SizedBox.shrink();
+    }
+
     return Semantics(
-      label: category.label,
+      label: label,
       button: true,
       inMutuallyExclusiveGroup: true,
       selected: selected,
@@ -186,7 +234,7 @@ class _CategoryTile extends StatelessWidget {
           duration: duration,
           curve: Curves.easeOutCubic,
           child: AnimatedScale(
-            scale: selected ? 1 : 0.9,
+            scale: selected ? 1 : 0.8,
             duration: duration,
             curve: Curves.easeOutCubic,
             child: ConstrainedBox(
@@ -195,9 +243,11 @@ class _CategoryTile extends StatelessWidget {
                 aspectRatio: 1,
                 child: Material(
                   animationDuration: duration,
-                  color: selected
-                      ? colors.secondaryContainer
-                      : colors.surfaceContainer,
+                  color:
+                      swatch?.surface ??
+                      (selected
+                          ? colors.secondaryContainer
+                          : colors.surfaceContainer),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(AppRadiuses.radius12),
                   ),
@@ -205,18 +255,7 @@ class _CategoryTile extends StatelessWidget {
                   child: InkWell(
                     onTap: onTap,
                     enableFeedback: false,
-                    child: Center(
-                      child: SvgPicture.asset(
-                        category.iconAsset,
-                        width: AppSizes.size22,
-                        height: AppSizes.size22,
-                        colorFilter: ColorFilter.mode(
-                          selected ? colors.tertiary : colors.onSurfaceVariant,
-                          BlendMode.srcIn,
-                        ),
-                        excludeFromSemantics: true,
-                      ),
-                    ),
+                    child: Center(child: content),
                   ),
                 ),
               ),

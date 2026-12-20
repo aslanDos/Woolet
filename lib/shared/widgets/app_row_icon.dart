@@ -5,19 +5,29 @@ import 'package:woolet/shared/constants/app_constants.dart';
 /// Gives leading icons in form rows the same size and shape.
 class AppRowIcon extends StatelessWidget {
   const AppRowIcon({
-    required this.asset,
+    required String this.asset,
     this.foregroundColor,
     this.backgroundColor,
     super.key,
-  });
+  }) : symbol = null;
 
-  final String asset;
+  const AppRowIcon.symbol({
+    required String this.symbol,
+    this.foregroundColor,
+    this.backgroundColor,
+    super.key,
+  }) : asset = null;
+
+  final String? asset;
+  final String? symbol;
   final Color? foregroundColor;
   final Color? backgroundColor;
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final foreground = foregroundColor ?? colors.onSurfaceVariant;
 
     return Container(
       width: AppSizes.size32,
@@ -27,16 +37,21 @@ class AppRowIcon extends StatelessWidget {
         color: backgroundColor ?? colors.surfaceContainer,
         borderRadius: BorderRadius.circular(AppRadiuses.radius10),
       ),
-      child: SvgPicture.asset(
-        asset,
-        width: AppSizes.size18,
-        height: AppSizes.size18,
-        colorFilter: ColorFilter.mode(
-          foregroundColor ?? colors.onSurfaceVariant,
-          BlendMode.srcIn,
+      child: switch (asset) {
+        final asset? => SvgPicture.asset(
+          asset,
+          width: AppSizes.size18,
+          height: AppSizes.size18,
+          colorFilter: ColorFilter.mode(foreground, BlendMode.srcIn),
+          excludeFromSemantics: true,
         ),
-        excludeFromSemantics: true,
-      ),
+        null => ExcludeSemantics(
+          child: Text(
+            symbol!,
+            style: theme.textTheme.titleMedium?.copyWith(color: foreground),
+          ),
+        ),
+      },
     );
   }
 }

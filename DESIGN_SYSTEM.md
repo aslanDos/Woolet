@@ -29,6 +29,12 @@ Use `Theme.of(context).colorScheme` and theme extensions for colors. Use
 | Neutral icons, trailing chevrons, and secondary labels | `onSurfaceVariant` |
 | Subtle focus outline | `outlineVariant` |
 
+### Icons
+
+- Use [AppIcons](lib/shared/icons/app_icons.dart) for every icon supplied by Woolet. For a new icon, add the Lucide SVG to `assets/icons/lucide/` and register its path in `AppIcons`. Pass the constant to shared widgets or render it with `SvgPicture.asset`. Keep raw SVG paths in the registry and avoid `Icons` and `CupertinoIcons` for icons supplied by the app.
+- Use shared widgets for recurring icon roles, including `AppRowIcon` for leading form icons and `AppTrailingChevron` for trailing arrows. Use `AppSizes` for icon dimensions and tint SVGs from the active theme. Keep decorative icons out of accessibility semantics and give icon-only buttons a localized tooltip.
+- Currency signs are text. Use `AmountField` for amounts and `AppRowIcon.symbol` for the leading currency badge. Illustrations and the icons built into framework controls such as `showDatePicker` are outside the registry.
+
 ## 2. Spacing and shape
 
 | Thing | Value |
@@ -67,12 +73,13 @@ All in `lib/shared/widgets/` unless noted.
 |---|---|
 | [AmountField](lib/shared/widgets/amount_field.dart) | Currency entry. Centre the number and currency symbol together, with the symbol directly after the number. Start at `0` and restore it when the field is cleared. |
 | [AccountSelector](lib/shared/widgets/account_selector.dart) | Account name, balance, and trailing chevron. Use the same row when composing a pair of transfer accounts. |
-| [DateSelector](lib/shared/widgets/date_selector.dart) and [NoteField](lib/shared/widgets/note_field.dart) | Date selection and note entry with consistent row alignment and typography. |
+| [AppSelectionRow](lib/shared/widgets/app_selection_row.dart) | Shared layout for selector rows, including [DateSelector](lib/shared/widgets/date_selector.dart) and the currency row. |
+| [AppTextField](lib/shared/widgets/app_text_field.dart) | Text entry for names and notes, with an optional leading icon. |
 | [AppRowIcon](lib/shared/widgets/app_row_icon.dart) and [AppTrailingChevron](lib/shared/widgets/app_trailing_chevron.dart) | Shared leading icon container and trailing affordance. Use the same dimensions and alignment across form rows. |
 | [SaveButton](lib/shared/widgets/save_button.dart) | Primary Save action. The form owns validation, submission, and placement. |
 
 Field labels stay inside an empty input, including on focus. The app theme
-sets `FloatingLabelBehavior.never`. When `AmountField` or `NoteField` receives
+sets `FloatingLabelBehavior.never`. When `AmountField` or `AppTextField` receives
 focus, show a 1 dp `outlineVariant` border. Tapping outside clears focus.
 
 ## 5. Modal forms
@@ -87,11 +94,13 @@ focus, show a 1 dp `outlineVariant` border. Tapping outside clears focus.
 
 ## 6. Selection and motion
 
-- Use one sliding highlight for the active option in a segmented control. The
-  highlight moves when the selection changes.
-- In the [transaction category picker](lib/features/transaction/widgets/transaction_category_picker.dart),
-  snap the chosen category to the centre. Make the active icon larger, animate
-  the label change, and give one light haptic response per selection change.
+- Use [AppSegmentedControl](lib/shared/widgets/app_segmented_control.dart) for
+  type selectors. It moves one sliding highlight as the selection changes.
+- Use [AppOptionPicker](lib/shared/widgets/app_option_picker.dart) for category
+  icons and color swatches. Tapping an option centres it. While scrolling,
+  update the selection as each option passes through the centre. Enlarge the
+  active tile and give one light haptic response per selection change.
+  Animate the caption for icon options. Color swatches have no visual caption.
 - When switching to a transfer, reveal both account rows in one card. The top
   row is the source and the bottom row is the destination. Centre the swap
   control between the rows and keep its touch target at least 48 × 48 dp.

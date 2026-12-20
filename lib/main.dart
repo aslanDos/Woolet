@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:woolet/app/router/app_router.dart';
 import 'package:woolet/app/theme/app_theme.dart';
 import 'package:woolet/app/theme/app_theme_cubit.dart';
+import 'package:woolet/features/account/state/accounts_cubit.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,8 +21,11 @@ Future<void> main() async {
   final preferences = await SharedPreferences.getInstance();
 
   runApp(
-    BlocProvider(
-      create: (_) => AppThemeCubit(preferences),
+    MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => AppThemeCubit(preferences)),
+        BlocProvider(create: (_) => AccountsCubit(preferences)),
+      ],
       child: const WooletApp(),
     ),
   );

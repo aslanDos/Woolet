@@ -5,9 +5,9 @@ import 'package:woolet/app/theme/app_text_theme.dart';
 import 'package:woolet/shared/constants/app_constants.dart';
 import 'package:woolet/shared/icons/app_icons.dart';
 
-/// Displays the total balance, a visibility toggle, and a link to active accounts.
-class HomeBalanceCard extends StatefulWidget {
-  const HomeBalanceCard({
+/// Displays the total balance and an optional link to active accounts.
+class AppBalanceCard extends StatefulWidget {
+  const AppBalanceCard({
     required this.amount,
     required this.activeAccountsLabel,
     this.onAccountsPressed,
@@ -19,16 +19,20 @@ class HomeBalanceCard extends StatefulWidget {
   final VoidCallback? onAccountsPressed;
 
   @override
-  State<HomeBalanceCard> createState() => _HomeBalanceCardState();
+  State<AppBalanceCard> createState() => _AppBalanceCardState();
 }
 
-class _HomeBalanceCardState extends State<HomeBalanceCard> {
+class _AppBalanceCardState extends State<AppBalanceCard> {
   bool _isBalanceVisible = true;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     const foreground = AppColors.surface;
+    final accountsLabel = Text(
+      widget.activeAccountsLabel,
+      style: textTheme.bodyMedium!.copyWith(color: foreground),
+    );
     const linearGradient = LinearGradient(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
@@ -108,37 +112,32 @@ class _HomeBalanceCardState extends State<HomeBalanceCard> {
                           ),
                         ),
                         const SizedBox(height: AppSpacings.space8),
-                        Semantics(
-                          button: true,
-                          enabled: widget.onAccountsPressed != null,
-                          child: InkWell(
-                            onTap: widget.onAccountsPressed,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Flexible(
-                                  child: Text(
-                                    widget.activeAccountsLabel,
-                                    style: textTheme.bodyMedium!.copyWith(
-                                      color: foreground,
+                        if (widget.onAccountsPressed case final onPressed?)
+                          Semantics(
+                            button: true,
+                            child: InkWell(
+                              onTap: onPressed,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Flexible(child: accountsLabel),
+                                  const SizedBox(width: AppSpacings.space4),
+                                  SvgPicture.asset(
+                                    AppIcons.chevronRight,
+                                    width: AppSizes.size16,
+                                    height: AppSizes.size16,
+                                    colorFilter: const ColorFilter.mode(
+                                      foreground,
+                                      BlendMode.srcIn,
                                     ),
+                                    excludeFromSemantics: true,
                                   ),
-                                ),
-                                const SizedBox(width: AppSpacings.space4),
-                                SvgPicture.asset(
-                                  AppIcons.chevronRight,
-                                  width: AppSizes.size16,
-                                  height: AppSizes.size16,
-                                  colorFilter: const ColorFilter.mode(
-                                    foreground,
-                                    BlendMode.srcIn,
-                                  ),
-                                  excludeFromSemantics: true,
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
-                        ),
+                          )
+                        else
+                          accountsLabel,
                       ],
                     ),
                   ),
