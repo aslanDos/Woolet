@@ -68,6 +68,7 @@ abstract final class AppTheme {
       ),
       // TextField and DropdownMenu share this base shape and focus treatment.
       inputDecorationTheme: InputDecorationThemeData(
+        floatingLabelBehavior: FloatingLabelBehavior.never,
         filled: true,
         fillColor: colors.surface,
         contentPadding: const EdgeInsets.symmetric(
@@ -156,7 +157,7 @@ abstract final class AppTheme {
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: colors.surface,
-        modalBackgroundColor: colors.surface,
+        modalBackgroundColor: colors.surfaceContainerLow,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),

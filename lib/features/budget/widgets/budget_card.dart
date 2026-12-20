@@ -40,16 +40,19 @@ class BudgetCard extends StatelessWidget {
                   crossAxisAlignment: .start,
                   mainAxisAlignment: .spaceBetween,
                   children: [
-                    Column(
-                      crossAxisAlignment: .start,
-                      children: [
-                        Text(title, style: text.subtitle),
-                        Text(
-                          '${_amountFormat.format(spent)} ₸ из ${_amountFormat.format(limit)} ₸',
-                          style: text.caption,
-                        ),
-                      ],
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: .start,
+                        children: [
+                          Text(title, style: text.subtitle),
+                          Text(
+                            '${_amountFormat.format(spent)} ₸ из ${_amountFormat.format(limit)} ₸',
+                            style: text.caption,
+                          ),
+                        ],
+                      ),
                     ),
+                    const SizedBox(width: AppSpacings.space8),
                     DecoratedBox(
                       decoration: BoxDecoration(
                         color: colors.secondaryContainer,

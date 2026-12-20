@@ -1,5 +1,6 @@
 abstract final class AppRadiuses {
   static const double radius2 = 2;
+  static const double radius10 = 10;
   static const double radius11 = 11;
   static const double radius12 = 12;
   static const double radius14 = 14;

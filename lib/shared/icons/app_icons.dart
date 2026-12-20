@@ -14,7 +14,23 @@ abstract final class AppIcons {
   static const chevronRight = '$_lucide/chevron-right.svg';
   static const arrowDownLeft = '$_lucide/arrow-down-left.svg';
   static const arrowUpRight = '$_lucide/arrow-up-right.svg';
+  static const arrowLeftRight = '$_lucide/arrow-left-right.svg';
+  static const arrowUpDown = '$_lucide/arrow-up-down.svg';
   static const shoppingCart = '$_lucide/shopping-cart.svg';
+  static const plus = '$_lucide/plus.svg';
+  static const minus = '$_lucide/minus.svg';
+  static const close = '$_lucide/x.svg';
+  static const utensils = '$_lucide/utensils.svg';
+  static const carFront = '$_lucide/car-front.svg';
+  static const shoppingBag = '$_lucide/shopping-bag.svg';
+  static const gamepad = '$_lucide/gamepad-2.svg';
+  static const heart = '$_lucide/heart.svg';
+  static const squarePlay = '$_lucide/square-play.svg';
+  static const ellipsis = '$_lucide/ellipsis.svg';
+  static const calendarDays = '$_lucide/calendar-days.svg';
+  static const stickyNote = '$_lucide/sticky-note.svg';
+  static const banknote = '$_lucide/banknote.svg';
+  static const gift = '$_lucide/gift.svg';
 
   static const goal = '$_lucide/goal.svg';
 }

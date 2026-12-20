@@ -7,7 +7,7 @@ abstract final class AppColorScheme {
       .copyWith(
         // Primary actions and selected controls. Pair primary with onPrimary.
         primary: AppColors.primary,
-        onPrimary: AppColors.textPrimary,
+        onPrimary: AppColors.surface,
         primaryContainer: AppColors.primaryLight,
         onPrimaryContainer: AppColors.textPrimary,
         // Use secondaryContainer for tonal buttons, filters, and navigation.
@@ -45,7 +45,7 @@ abstract final class AppColorScheme {
         brightness: Brightness.dark,
       ).copyWith(
         primary: AppColors.primaryLight,
-        onPrimary: AppColors.darkBackground,
+        onPrimary: AppColors.surface,
         primaryContainer: AppColors.darkContainer,
         onPrimaryContainer: AppColors.secondary,
         secondary: AppColors.secondary,
