@@ -113,18 +113,26 @@ class AppFormSheet extends StatelessWidget {
                     child: header,
                   ),
                 Expanded(
-                  child: SingleChildScrollView(
-                    controller: scrollController,
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AppSpacings.space8,
-                    ),
-                    // In a list-only sheet, the bottom inset scrolls with the content.
-                    child: SafeArea(
-                      top: false,
-                      left: false,
-                      right: false,
-                      bottom: footer == null,
-                      child: body,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => SingleChildScrollView(
+                      controller: scrollController,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: constraints.maxHeight,
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: AppSpacings.space8,
+                          ),
+                          child: SafeArea(
+                            top: false,
+                            left: false,
+                            right: false,
+                            bottom: footer == null,
+                            child: body,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),

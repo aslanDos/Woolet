@@ -36,25 +36,22 @@ const _income = <_DefaultCategory>[
   (id: 'other', name: 'Другое', iconKey: 'ellipsis', colorKey: 'sand'),
 ];
 
-/// Inserts the starter catalog inside the caller's initialization transaction.
-Future<void> seedDefaultCategories(
-  AppDatabase database,
+Iterable<CategoriesCompanion> defaultCategories(
   Map<CategoryType, int> firstPosition,
-) => database.batch((batch) {
+) sync* {
   for (final (type, defaults) in [
     (CategoryType.expenses, _expenses),
     (CategoryType.income, _income),
   ]) {
-    batch.insertAll(database.categories, [
-      for (final (index, category) in defaults.indexed)
-        CategoriesCompanion.insert(
-          id: 'default:${type.name}:${category.id}',
-          type: type,
-          name: category.name,
-          iconKey: category.iconKey,
-          colorKey: category.colorKey,
-          sortOrder: (firstPosition[type] ?? 0) + index,
-        ),
-    ]);
+    for (final (index, category) in defaults.indexed) {
+      yield CategoriesCompanion.insert(
+        id: 'default:${type.name}:${category.id}',
+        type: type,
+        name: category.name,
+        iconKey: category.iconKey,
+        colorKey: category.colorKey,
+        sortOrder: (firstPosition[type] ?? 0) + index,
+      );
+    }
   }
-});
+}

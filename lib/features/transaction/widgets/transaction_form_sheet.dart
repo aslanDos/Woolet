@@ -1,20 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:woolet/features/account/cubit/accounts_cubit.dart';
+import 'package:woolet/features/account/domain/account.dart';
+import 'package:woolet/features/account/presentation/account_style.dart';
+import 'package:woolet/features/account/widgets/accounts_sheet.dart';
+import 'package:woolet/features/category/cubit/categories_cubit.dart';
 import 'package:woolet/features/category/domain/category.dart';
 import 'package:woolet/features/category/presentation/category_style.dart';
-import 'package:woolet/features/category/state/categories_cubit.dart';
 import 'package:woolet/features/transaction/models/transaction_draft.dart';
 import 'package:woolet/features/transaction/widgets/transaction_accounts.dart';
 import 'package:woolet/features/transaction/widgets/transaction_type_selector.dart';
 import 'package:woolet/shared/constants/app_constants.dart';
+import 'package:woolet/shared/formatters/amount_parser.dart';
 import 'package:woolet/shared/icons/app_icons.dart';
 import 'package:woolet/shared/widgets/amount_field.dart';
+import 'package:woolet/shared/widgets/app_empty_state.dart';
 import 'package:woolet/shared/widgets/app_form_sheet.dart';
-import 'package:woolet/shared/widgets/date_selector.dart';
-import 'package:woolet/shared/formatters/amount_parser.dart';
 import 'package:woolet/shared/widgets/app_option_picker.dart';
 import 'package:woolet/shared/widgets/app_row_icon.dart';
 import 'package:woolet/shared/widgets/app_text_field.dart';
+import 'package:woolet/shared/widgets/date_selector.dart';
 import 'package:woolet/shared/widgets/save_button.dart';
 
 const double _transactionSheetHeight = 580;
@@ -34,15 +39,6 @@ class TransactionFormSheet extends StatefulWidget {
 }
 
 class _TransactionFormSheetState extends State<TransactionFormSheet> {
-  static const TransactionAccount _primaryAccount = (
-    name: 'Основной счёт',
-    balance: '450\u00a0000 ₸',
-  );
-  static const TransactionAccount _secondaryAccount = (
-    name: 'Накопительный',
-    balance: '32\u00a0300 ₸',
-  );
-
   final _formKey = GlobalKey<FormState>();
   final _amount = TextEditingController.fromValue(
     const TextEditingValue(
@@ -53,6 +49,8 @@ class _TransactionFormSheetState extends State<TransactionFormSheet> {
   final _note = TextEditingController();
   TransactionType _type = TransactionType.expense;
   bool _transferAccountsSwapped = false;
+  int? _primaryAccountId;
+  int? _secondaryAccountId;
   String? _categoryId;
   DateTime _date = DateUtils.dateOnly(DateTime.now());
 
@@ -63,26 +61,42 @@ class _TransactionFormSheetState extends State<TransactionFormSheet> {
     super.dispose();
   }
 
-  void _save(String? categoryId) {
-    if (_type != TransactionType.transfer && categoryId == null) return;
+  void _save(String? categoryId, Account source, Account? destination) {
     if (!_formKey.currentState!.validate()) return;
-
-    final (source, destination) = _transferAccountsSwapped
-        ? (_secondaryAccount, _primaryAccount)
-        : (_primaryAccount, _secondaryAccount);
 
     Navigator.of(context).pop(
       TransactionDraft(
         type: _type,
         amountMinor: parseAmountMinor(_amount.text)!,
         categoryId: categoryId,
+        accountId: source.id,
+        destinationAccountId: destination?.id,
+        currency: source.currency,
         date: _date,
         note: _note.text.trim(),
-        transferAccounts: _type == TransactionType.transfer
-            ? (from: source.name, to: destination.name)
-            : null,
       ),
     );
+  }
+
+  Future<void> _pickAccount({
+    required bool primary,
+    required int? selectedId,
+    required int? excludedId,
+  }) async {
+    FocusScope.of(context).unfocus();
+    final account = await showAccountsSheet(
+      context,
+      selectedId: selectedId,
+      excludedId: excludedId,
+    );
+    if (!mounted || account == null) return;
+    setState(() {
+      if (primary) {
+        _primaryAccountId = account.id;
+      } else {
+        _secondaryAccountId = account.id;
+      }
+    });
   }
 
   Future<void> _pickDate() async {
@@ -99,6 +113,29 @@ class _TransactionFormSheetState extends State<TransactionFormSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final accountState = context.watch<AccountsCubit>().state;
+    final accounts = accountState.accounts;
+    final isTransfer = _type == TransactionType.transfer;
+    final primary =
+        accounts
+            .where((account) => account.id == _primaryAccountId)
+            .firstOrNull ??
+        accounts.firstOrNull;
+    final alternatives = accounts.where((account) => account.id != primary?.id);
+    final secondary =
+        alternatives
+            .where((account) => account.id == _secondaryAccountId)
+            .firstOrNull ??
+        alternatives.firstOrNull;
+    final (source, destination) = switch ((
+      isTransfer,
+      _transferAccountsSwapped,
+    )) {
+      (true, true) => (secondary, primary),
+      (true, false) => (primary, secondary),
+      (false, _) => (primary, null),
+    };
+
     final cubit = context.watch<CategoriesCubit>();
     final state = cubit.state;
     final categoryType = switch (_type) {
@@ -113,9 +150,14 @@ class _TransactionFormSheetState extends State<TransactionFormSheet> {
     final selectedId = categories.any((category) => category.id == _categoryId)
         ? _categoryId
         : categories.firstOrNull?.id;
-    final canSave =
+    final categoryReady =
         categoryType == null ||
         (state.status == CategoriesStatus.ready && selectedId != null);
+    final canSave =
+        accountState.status == AccountsStatus.ready &&
+        source != null &&
+        (!isTransfer || destination != null) &&
+        categoryReady;
 
     return AppFormSheet(
       title: 'Новая транзакция',
@@ -137,7 +179,7 @@ class _TransactionFormSheetState extends State<TransactionFormSheet> {
             const SizedBox(height: AppSpacings.space8),
             AmountField(
               controller: _amount,
-              currencySymbol: '₸',
+              currencySymbol: (source?.currency ?? AccountCurrency.kzt).symbol,
               autofocus: true,
               validator: (input) => (parseAmountMinor(input ?? '') ?? 0) > 0
                   ? null
@@ -145,13 +187,25 @@ class _TransactionFormSheetState extends State<TransactionFormSheet> {
             ),
             const SizedBox(height: AppSpacings.space8),
             TransactionAccounts(
-              primaryAccount: _primaryAccount,
-              secondaryAccount: _secondaryAccount,
-              isTransfer: _type == TransactionType.transfer,
+              primaryAccount: primary,
+              secondaryAccount: secondary,
+              isTransfer: isTransfer,
               swapped: _transferAccountsSwapped,
-              onSwap: () => setState(() {
-                _transferAccountsSwapped = !_transferAccountsSwapped;
-              }),
+              onPrimaryPressed: () => _pickAccount(
+                primary: true,
+                selectedId: primary?.id,
+                excludedId: isTransfer ? secondary?.id : null,
+              ),
+              onSecondaryPressed: () => _pickAccount(
+                primary: false,
+                selectedId: secondary?.id,
+                excludedId: primary?.id,
+              ),
+              onSwap: primary == null || secondary == null
+                  ? null
+                  : () => setState(() {
+                      _transferAccountsSwapped = !_transferAccountsSwapped;
+                    }),
             ),
             const SizedBox(height: AppSpacings.space8),
             if (categoryType != null) ...[
@@ -177,7 +231,9 @@ class _TransactionFormSheetState extends State<TransactionFormSheet> {
                   onChanged: (id) => setState(() => _categoryId = id),
                 )
               else
-                const Text('Нет категорий для этого типа операции.'),
+                const AppEmptyState(
+                  message: 'Нет категорий для этого типа операции.',
+                ),
               const SizedBox(height: AppSpacings.space8),
             ],
             DateSelector(date: _date, onPressed: _pickDate),
@@ -190,7 +246,11 @@ class _TransactionFormSheetState extends State<TransactionFormSheet> {
           ],
         ),
       ),
-      footer: SaveButton(onPressed: canSave ? () => _save(selectedId) : null),
+      footer: SaveButton(
+        onPressed: canSave
+            ? () => _save(selectedId, source, destination)
+            : null,
+      ),
     );
   }
 }

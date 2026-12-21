@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:woolet/features/account/models/account.dart';
-import 'package:woolet/features/account/state/accounts_cubit.dart';
+import 'package:woolet/features/account/cubit/accounts_cubit.dart';
+import 'package:woolet/features/account/presentation/account_style.dart';
 import 'package:woolet/features/account/widgets/account_card.dart';
 import 'package:woolet/features/account/widgets/account_form_sheet.dart';
 import 'package:woolet/shared/constants/app_constants.dart';
 import 'package:woolet/shared/icons/app_icons.dart';
 import 'package:woolet/shared/widgets/app_action_button.dart';
 import 'package:woolet/shared/widgets/app_balance_card.dart';
+import 'package:woolet/shared/widgets/app_empty_state.dart';
 import 'package:woolet/shared/widgets/app_section_header.dart';
 import 'package:woolet/shared/widgets/app_tab_header.dart';
 
@@ -16,7 +17,9 @@ class AccountsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accounts = context.watch<AccountsCubit>().state;
+    final cubit = context.watch<AccountsCubit>();
+    final state = cubit.state;
+    final accounts = state.accounts;
 
     return SafeArea(
       bottom: false,
@@ -38,25 +41,56 @@ class AccountsPage extends StatelessWidget {
           ),
 
           Expanded(
-            child: ListView(
-              padding: const EdgeInsets.only(bottom: AppSpacings.space24),
-              children: [
-                const SizedBox(height: AppSpacings.space24),
-
-                AppSectionHeader(
-                  title: 'Активные счета',
-                  count: accounts.length,
-                ),
-                const SizedBox(height: AppSpacings.space12),
-                for (final (index, account) in accounts.indexed)
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      AppSpacings.space16,
-                      index == 0 ? 0 : AppSpacings.space12,
-                      AppSpacings.space16,
-                      0,
+            child: CustomScrollView(
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.only(top: AppSpacings.space24),
+                  sliver: SliverToBoxAdapter(
+                    child: AppSectionHeader(
+                      title: 'Активные счета',
+                      count: accounts.length,
                     ),
-                    child: AccountCard(account: account),
+                  ),
+                ),
+                if (state.status == AccountsStatus.loading)
+                  const SliverToBoxAdapter(
+                    child: Center(child: CircularProgressIndicator()),
+                  )
+                else if (state.status == AccountsStatus.failed)
+                  SliverToBoxAdapter(
+                    child: Center(
+                      child: TextButton(
+                        onPressed: cubit.retry,
+                        child: const Text('Повторить загрузку счетов'),
+                      ),
+                    ),
+                  )
+                else if (accounts.isEmpty)
+                  const SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: AppEmptyState(message: 'У вас пока нет счетов.'),
+                  ),
+                if (accounts.isNotEmpty)
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacings.space16,
+                      AppSpacings.space12,
+                      AppSpacings.space16,
+                      AppSpacings.space24,
+                    ),
+                    sliver: SliverList.separated(
+                      itemCount: accounts.length,
+                      itemBuilder: (_, index) {
+                        final account = accounts[index];
+                        return AccountCard(
+                          account: account,
+                          onTap: () =>
+                              showAccountFormSheet(context, account: account),
+                        );
+                      },
+                      separatorBuilder: (_, _) =>
+                          const SizedBox(height: AppSpacings.space12),
+                    ),
                   ),
               ],
             ),

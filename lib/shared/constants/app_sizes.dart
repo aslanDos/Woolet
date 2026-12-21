@@ -32,6 +32,7 @@ abstract final class AppSizes {
   static const double size80 = 80;
   static const double size88 = 88;
   static const double size104 = 104;
+  static const double size120 = 120;
   static const double size134 = 134;
   static const double size240 = 240;
 }

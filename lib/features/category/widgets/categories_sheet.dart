@@ -3,12 +3,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:woolet/features/category/domain/category.dart';
 import 'package:woolet/features/category/domain/category_repository.dart';
 import 'package:woolet/features/category/presentation/category_style.dart';
-import 'package:woolet/features/category/state/categories_cubit.dart';
+import 'package:woolet/features/category/cubit/categories_cubit.dart';
 import 'package:woolet/features/category/widgets/category_card.dart';
 import 'package:woolet/features/category/widgets/category_form_sheet.dart';
 import 'package:woolet/shared/constants/app_constants.dart';
 import 'package:woolet/shared/icons/app_icons.dart';
 import 'package:woolet/shared/widgets/app_circle_icon_button.dart';
+import 'package:woolet/shared/widgets/app_empty_state.dart';
 import 'package:woolet/shared/widgets/app_form_sheet.dart';
 import 'package:woolet/shared/widgets/app_segmented_control.dart';
 
@@ -119,6 +120,11 @@ class _CategoriesSheetState extends State<CategoriesSheet> {
             const Text('Не удалось загрузить категории.'),
             TextButton(onPressed: cubit.retry, child: const Text('Повторить')),
           ],
+        ),
+        CategoriesStatus.ready when categories.isEmpty => AppEmptyState(
+          message: _group == CategoryType.expenses
+              ? 'Пока нет категорий расходов.'
+              : 'Пока нет категорий доходов.',
         ),
         CategoriesStatus.ready => Column(
           children: [

@@ -9,13 +9,15 @@ import 'package:woolet/shared/widgets/app_trailing_chevron.dart';
 class AccountSelector extends StatelessWidget {
   const AccountSelector({
     required this.name,
-    required this.balance,
+    this.balance,
+    required this.onPressed,
     this.showSurface = true,
     super.key,
   });
 
   final String name;
-  final String balance;
+  final String? balance;
+  final VoidCallback onPressed;
   final bool showSurface;
 
   @override
@@ -24,54 +26,58 @@ class AccountSelector extends StatelessWidget {
     final colors = theme.colorScheme;
     final status = theme.extension<AppStatusColors>();
 
-    final row = Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacings.space16,
-        vertical: AppSpacings.space10,
-      ),
-      child: Row(
-        children: [
-          AppRowIcon(
-            asset: AppIcons.wallet,
-            foregroundColor: status?.info ?? colors.onSecondaryContainer,
-            backgroundColor:
-                status?.infoBackground ?? colors.secondaryContainer,
+    const radius = BorderRadius.all(Radius.circular(AppRadiuses.radius14));
+    final row = InkWell(
+      onTap: onPressed,
+      borderRadius: radius,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: AppSizes.size52),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacings.space16,
+            vertical: AppSpacings.space10,
           ),
-          const SizedBox(width: AppSpacings.space10),
-          Expanded(
-            flex: 3,
-            child: Text(
-              name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.titleSmall,
-            ),
+          child: Row(
+            children: [
+              AppRowIcon(
+                asset: AppIcons.wallet,
+                foregroundColor: status?.info ?? colors.onSecondaryContainer,
+                backgroundColor:
+                    status?.infoBackground ?? colors.secondaryContainer,
+              ),
+              const SizedBox(width: AppSpacings.space10),
+              Expanded(
+                flex: 3,
+                child: Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleSmall,
+                ),
+              ),
+              if (balance case final balance?) ...[
+                const SizedBox(width: AppSpacings.space8),
+                Expanded(
+                  flex: 2,
+                  child: Text(
+                    balance,
+                    textAlign: TextAlign.end,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                ),
+              ],
+              const SizedBox(width: AppSpacings.space6),
+              const AppTrailingChevron(),
+            ],
           ),
-          const SizedBox(width: AppSpacings.space8),
-          Expanded(
-            flex: 2,
-            child: Text(
-              balance,
-              textAlign: TextAlign.end,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodyMedium,
-            ),
-          ),
-          const SizedBox(width: AppSpacings.space6),
-          const AppTrailingChevron(),
-        ],
+        ),
       ),
     );
 
     if (!showSurface) return row;
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(AppRadiuses.radius14),
-      ),
-      child: row,
-    );
+    return Material(color: colors.surface, borderRadius: radius, child: row);
   }
 }

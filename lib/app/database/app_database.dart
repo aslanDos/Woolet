@@ -1,7 +1,11 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:woolet/features/category/data/categories_table.dart';
+import 'package:woolet/features/account/data/models/account_dao.dart';
+import 'package:woolet/features/account/data/models/accounts_table.dart';
+import 'package:woolet/features/account/domain/account.dart';
+import 'package:woolet/features/category/data/models/categories_table.dart';
+import 'package:woolet/features/category/data/models/category_dao.dart';
 import 'package:woolet/features/category/domain/category.dart';
 
 part 'app_database.g.dart';
@@ -13,7 +17,10 @@ class CompletedDataMigrations extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
-@DriftDatabase(tables: [Categories, CompletedDataMigrations])
+@DriftDatabase(
+  tables: [Categories, CompletedDataMigrations, Accounts],
+  daos: [CategoryDao, AccountDao],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
     : super(
@@ -27,5 +34,12 @@ class AppDatabase extends _$AppDatabase {
       );
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (migrator, from, to) async {
+      if (from < 2) await migrator.createTable(accounts);
+    },
+  );
 }

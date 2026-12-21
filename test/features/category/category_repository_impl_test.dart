@@ -4,7 +4,8 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:woolet/app/database/app_database.dart';
-import 'package:woolet/features/category/data/drift_category_repository.dart';
+import 'package:woolet/features/category/data/category_repository_impl.dart';
+import 'package:woolet/features/category/data/datasource/category_local_data_source.dart';
 import 'package:woolet/features/category/domain/category.dart';
 import 'package:woolet/features/category/domain/category_repository.dart';
 
@@ -34,7 +35,9 @@ void main() {
       late List<String> savedIncomeOrder;
 
       try {
-        final repository = DriftCategoryRepository(firstDatabase, preferences);
+        final repository = CategoryRepositoryImpl(
+          CategoryLocalDataSource(firstDatabase.categoryDao, preferences),
+        );
         final initial = await repository.watchCategories().first;
         final expenses = _group(initial, CategoryType.expenses);
         final income = _group(initial, CategoryType.income);
@@ -89,9 +92,8 @@ void main() {
 
       final reopened = AppDatabase(NativeDatabase(file));
       addTearDown(reopened.close);
-      final categories = await DriftCategoryRepository(
-        reopened,
-        preferences,
+      final categories = await CategoryRepositoryImpl(
+        CategoryLocalDataSource(reopened.categoryDao, preferences),
       ).watchCategories().first;
       expect(
         _group(categories, CategoryType.expenses).map((item) => item.id),
@@ -120,7 +122,9 @@ void main() {
     final preferences = await SharedPreferences.getInstance();
     final database = AppDatabase(NativeDatabase.memory());
     addTearDown(database.close);
-    final repository = DriftCategoryRepository(database, preferences);
+    final repository = CategoryRepositoryImpl(
+      CategoryLocalDataSource(database.categoryDao, preferences),
+    );
 
     await expectLater(
       repository.watchCategories().first,

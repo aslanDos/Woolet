@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:woolet/features/account/models/account.dart';
-import 'package:woolet/features/account/state/accounts_cubit.dart';
+import 'package:woolet/app/theme/app_palette.dart';
+import 'package:woolet/features/account/cubit/accounts_cubit.dart';
+import 'package:woolet/features/account/domain/account.dart';
+import 'package:woolet/features/account/presentation/account_style.dart';
 import 'package:woolet/shared/constants/app_constants.dart';
 import 'package:woolet/shared/formatters/amount_parser.dart';
 import 'package:woolet/shared/icons/app_icons.dart';
@@ -14,25 +16,32 @@ import 'package:woolet/shared/widgets/app_selection_row.dart';
 import 'package:woolet/shared/widgets/app_text_field.dart';
 import 'package:woolet/shared/widgets/save_button.dart';
 
-Future<void> showAccountFormSheet(BuildContext context) {
+Future<void> showAccountFormSheet(BuildContext context, {Account? account}) {
   final accounts = context.read<AccountsCubit>();
   return showAppFormSheet<void>(
     context: context,
-    builder: (_) => AccountFormSheet(onSave: accounts.add),
+    builder: (_) => AccountFormSheet(
+      account: account,
+      onSave: account == null
+          ? accounts.add
+          : (details) => accounts.update(account.id, details),
+    ),
   );
 }
 
 class AccountFormSheet extends StatefulWidget {
-  const AccountFormSheet({required this.onSave, super.key});
+  const AccountFormSheet({required this.onSave, this.account, super.key});
 
-  final Future<void> Function(Account) onSave;
+  final Account? account;
+  final Future<void> Function(AccountDetails) onSave;
 
   @override
   State<AccountFormSheet> createState() => _AccountFormSheetState();
 }
 
 class _AccountFormSheetState extends State<AccountFormSheet> {
-  static const _currency = AccountCurrency.kzt;
+  AccountCurrency get _currency =>
+      widget.account?.currency ?? AccountCurrency.kzt;
 
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
@@ -40,9 +49,21 @@ class _AccountFormSheetState extends State<AccountFormSheet> {
   final _note = TextEditingController();
 
   AccountType _type = AccountType.card;
-  AccountColor _color = AccountColor.orange;
+  AppPaletteColor _color = AppPaletteColor.orange;
   bool _saving = false;
   bool _saveFailed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final account = widget.account;
+    if (account == null) return;
+    _name.text = account.name;
+    _balance.text = formatAmountInput(account.balanceMinor);
+    _note.text = account.note;
+    _type = account.type;
+    _color = account.paletteColor;
+  }
 
   @override
   void dispose() {
@@ -59,17 +80,17 @@ class _AccountFormSheetState extends State<AccountFormSheet> {
       _saving = true;
       _saveFailed = false;
     });
-    final account = Account(
+    final AccountDetails details = (
       name: _name.text.trim(),
       type: _type,
       currency: _currency,
       balanceMinor: parseAmountMinor(_balance.text)!,
-      color: _color,
+      colorKey: _color.name,
       note: _note.text.trim(),
     );
 
     try {
-      await widget.onSave(account);
+      await widget.onSave(details);
     } catch (_) {
       if (mounted) {
         setState(() {
@@ -89,7 +110,7 @@ class _AccountFormSheetState extends State<AccountFormSheet> {
     final theme = Theme.of(context);
 
     return AppFormSheet(
-      title: 'Новый счёт',
+      title: widget.account == null ? 'Новый счёт' : 'Редактировать счёт',
       preferredHeight: 580,
       body: AbsorbPointer(
         absorbing: _saving,
@@ -119,7 +140,7 @@ class _AccountFormSheetState extends State<AccountFormSheet> {
               AmountField(
                 controller: _balance,
                 currencySymbol: _currency.symbol,
-                label: 'Начальный баланс',
+                label: widget.account == null ? 'Начальный баланс' : 'Баланс',
                 signed: true,
                 validator: (input) => parseAmountMinor(input ?? '') == null
                     ? 'До 12 цифр и двух знаков после запятой'
@@ -128,7 +149,7 @@ class _AccountFormSheetState extends State<AccountFormSheet> {
               const SizedBox(height: AppSpacings.space8),
               AppOptionPicker(
                 options: [
-                  for (final color in AccountColor.values)
+                  for (final color in AppPaletteColor.values)
                     AppPickerOption.color(
                       value: color,
                       label: color.label,
@@ -167,7 +188,10 @@ class _AccountFormSheetState extends State<AccountFormSheet> {
                 ),
               ),
             ),
-          SaveButton(label: 'Создать счёт', onPressed: _saving ? null : _save),
+          SaveButton(
+            label: widget.account == null ? 'Создать счёт' : 'Сохранить',
+            onPressed: _saving ? null : _save,
+          ),
         ],
       ),
     );

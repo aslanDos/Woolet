@@ -1,4 +1,6 @@
 import 'package:intl/intl.dart';
+import 'package:woolet/features/account/domain/account.dart';
+import 'package:woolet/features/account/presentation/account_style.dart';
 
 enum TransactionType { expense, income, transfer }
 
@@ -10,7 +12,9 @@ class TransactionDraft {
     required this.categoryId,
     required this.date,
     required this.note,
-    this.transferAccounts,
+    required this.accountId,
+    required this.currency,
+    this.destinationAccountId,
   });
 
   final TransactionType type;
@@ -18,7 +22,9 @@ class TransactionDraft {
   final String? categoryId;
   final DateTime date;
   final String note;
-  final ({String from, String to})? transferAccounts;
+  final int accountId;
+  final int? destinationAccountId;
+  final AccountCurrency currency;
 
   String get displayAmount {
     final format = NumberFormat.decimalPatternDigits(
@@ -30,6 +36,6 @@ class TransactionDraft {
       TransactionType.income => '+ ',
       TransactionType.transfer => '',
     };
-    return '$prefix${format.format(amountMinor / 100)} ₸';
+    return '$prefix${format.format(amountMinor / 100)} ${currency.symbol}';
   }
 }

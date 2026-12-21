@@ -6,8 +6,8 @@ import 'package:woolet/app/dependency_injection.dart';
 import 'package:woolet/app/router/app_router.dart';
 import 'package:woolet/app/theme/app_theme.dart';
 import 'package:woolet/app/theme/app_theme_cubit.dart';
-import 'package:woolet/features/account/state/accounts_cubit.dart';
-import 'package:woolet/features/category/state/categories_cubit.dart';
+import 'package:woolet/features/account/cubit/accounts_cubit.dart';
+import 'package:woolet/features/category/cubit/categories_cubit.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

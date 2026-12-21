@@ -9,9 +9,10 @@ class AppCategoryCard extends StatelessWidget {
     required this.child,
     this.iconColor,
     this.iconBackgroundColor,
+    this.onTap,
+    this.onLongPress,
     super.key,
-  }) : _stacked = false,
-       onTap = null;
+  }) : _stacked = false;
 
   const AppCategoryCard.stacked({
     required this.iconAsset,
@@ -19,6 +20,7 @@ class AppCategoryCard extends StatelessWidget {
     this.iconColor,
     this.iconBackgroundColor,
     this.onTap,
+    this.onLongPress,
     super.key,
   }) : _stacked = true;
 
@@ -27,6 +29,7 @@ class AppCategoryCard extends StatelessWidget {
   final Color? iconColor;
   final Color? iconBackgroundColor;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
   final bool _stacked;
 
   @override
@@ -81,12 +84,12 @@ class AppCategoryCard extends StatelessWidget {
             ),
     );
 
-    if (onTap case final onTap?) {
+    if (onTap != null || onLongPress != null) {
       return Material(
         color: colors.surface,
         shape: shape,
         clipBehavior: Clip.antiAlias,
-        child: InkWell(onTap: onTap, child: content),
+        child: InkWell(onTap: onTap, onLongPress: onLongPress, child: content),
       );
     }
     return DecoratedBox(

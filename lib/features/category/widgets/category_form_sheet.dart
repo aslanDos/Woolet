@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:woolet/app/theme/app_palette.dart';
 import 'package:woolet/features/category/domain/category.dart';
 import 'package:woolet/features/category/presentation/category_style.dart';
-import 'package:woolet/features/category/state/categories_cubit.dart';
+import 'package:woolet/features/category/cubit/categories_cubit.dart';
 import 'package:woolet/shared/constants/app_constants.dart';
 import 'package:woolet/shared/widgets/app_form_sheet.dart';
 import 'package:woolet/shared/widgets/app_option_picker.dart';

@@ -2,10 +2,14 @@ import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:woolet/app/database/app_database.dart';
 import 'package:woolet/app/theme/app_theme_cubit.dart';
-import 'package:woolet/features/account/state/accounts_cubit.dart';
-import 'package:woolet/features/category/data/drift_category_repository.dart';
+import 'package:woolet/features/account/cubit/accounts_cubit.dart';
+import 'package:woolet/features/account/data/account_repository_impl.dart';
+import 'package:woolet/features/account/data/datasource/account_local_data_source.dart';
+import 'package:woolet/features/account/domain/account_repository.dart';
+import 'package:woolet/features/category/cubit/categories_cubit.dart';
+import 'package:woolet/features/category/data/category_repository_impl.dart';
+import 'package:woolet/features/category/data/datasource/category_local_data_source.dart';
 import 'package:woolet/features/category/domain/category_repository.dart';
-import 'package:woolet/features/category/state/categories_cubit.dart';
 
 final getIt = GetIt.instance;
 
@@ -19,10 +23,20 @@ Future<void> dependencyInjection() async {
       AppDatabase.new,
       dispose: (database) => database.close(),
     )
+    ..registerLazySingleton<AccountRepository>(
+      () => AccountRepositoryImpl(
+        AccountLocalDataSource(
+          getIt<AppDatabase>().accountDao,
+          getIt<SharedPreferences>(),
+        ),
+      ),
+    )
     ..registerLazySingleton<CategoryRepository>(
-      () => DriftCategoryRepository(
-        getIt<AppDatabase>(),
-        getIt<SharedPreferences>(),
+      () => CategoryRepositoryImpl(
+        CategoryLocalDataSource(
+          getIt<AppDatabase>().categoryDao,
+          getIt<SharedPreferences>(),
+        ),
       ),
     );
 
@@ -32,7 +46,7 @@ Future<void> dependencyInjection() async {
       () => AppThemeCubit(getIt<SharedPreferences>()),
     )
     ..registerFactory<AccountsCubit>(
-      () => AccountsCubit(getIt<SharedPreferences>()),
+      () => AccountsCubit(getIt<AccountRepository>()),
     )
     ..registerFactory<CategoriesCubit>(
       () => CategoriesCubit(getIt<CategoryRepository>()),

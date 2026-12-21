@@ -3,11 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:woolet/app/navigation/app_section.dart';
-import 'package:woolet/features/account/models/account.dart';
-import 'package:woolet/features/account/state/accounts_cubit.dart';
+import 'package:woolet/features/account/cubit/accounts_cubit.dart';
+import 'package:woolet/features/account/domain/account.dart';
+import 'package:woolet/features/account/presentation/account_style.dart';
 import 'package:woolet/features/budget/widgets/budget_card.dart';
 import 'package:woolet/features/category/presentation/category_style.dart';
-import 'package:woolet/features/category/state/categories_cubit.dart';
+import 'package:woolet/features/category/cubit/categories_cubit.dart';
 import 'package:woolet/features/home/widgets/home_cash_flow_summary.dart';
 import 'package:woolet/features/home/widgets/home_greeting_header.dart';
 import 'package:woolet/features/transaction/models/transaction_draft.dart';
@@ -37,7 +38,8 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    final accounts = context.watch<AccountsCubit>().state;
+    final accounts = context.watch<AccountsCubit>().state.accounts;
+    final accountsById = {for (final account in accounts) account.id: account};
     final categories = {
       for (final category in context.watch<CategoriesCubit>().state.categories)
         category.id: category,
@@ -106,7 +108,10 @@ class _HomePageState extends State<HomePage> {
                           ? 'Перевод'
                           : categories[transaction.categoryId]?.name ??
                                 'Без категории',
-                      dateAndAccount: _transactionSubtitle(transaction),
+                      dateAndAccount: _transactionSubtitle(
+                        transaction,
+                        accountsById,
+                      ),
                       amount: transaction.displayAmount,
                       iconAsset: transaction.type == TransactionType.transfer
                           ? AppIcons.arrowLeftRight
@@ -149,17 +154,19 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  String _transactionSubtitle(TransactionDraft transaction) {
+  String _transactionSubtitle(
+    TransactionDraft transaction,
+    Map<int, Account> accounts,
+  ) {
     final date = transaction.date;
     final label = DateUtils.isSameDay(date, DateTime.now())
         ? 'Сегодня'
         : DateFormat('dd.MM.yyyy').format(date);
-    if (transaction.type != TransactionType.transfer) {
-      return '$label · Kaspi Gold';
-    }
-    final accounts = transaction.transferAccounts;
-    return accounts == null
-        ? label
-        : '$label · ${accounts.from} → ${accounts.to}';
+    final source = accounts[transaction.accountId]?.name;
+    if (source == null) return label;
+    final destination = accounts[transaction.destinationAccountId]?.name;
+    return destination == null
+        ? '$label · $source'
+        : '$label · $source → $destination';
   }
 }

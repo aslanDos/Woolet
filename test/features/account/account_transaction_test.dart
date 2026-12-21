@@ -1,0 +1,174 @@
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:woolet/app/database/app_database.dart';
+import 'package:woolet/app/theme/app_theme.dart';
+import 'package:woolet/features/account/cubit/accounts_cubit.dart';
+import 'package:woolet/features/account/data/account_repository_impl.dart';
+import 'package:woolet/features/account/data/datasource/account_local_data_source.dart';
+import 'package:woolet/features/account/domain/account.dart';
+import 'package:woolet/features/account/widgets/accounts_sheet.dart';
+import 'package:woolet/features/category/cubit/categories_cubit.dart';
+import 'package:woolet/features/category/data/category_repository_impl.dart';
+import 'package:woolet/features/category/data/datasource/category_local_data_source.dart';
+import 'package:woolet/features/transaction/models/transaction_draft.dart';
+import 'package:woolet/features/transaction/widgets/transaction_form_sheet.dart';
+import 'package:woolet/shared/widgets/amount_field.dart';
+import 'package:woolet/shared/widgets/save_button.dart';
+
+void main() {
+  testWidgets(
+    'opens the account picker and saves the selected transfer direction',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(420, 1000));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      SharedPreferences.setMockInitialValues({});
+      final preferences = await SharedPreferences.getInstance();
+      final database = AppDatabase(NativeDatabase.memory());
+      addTearDown(database.close);
+      final repository = AccountRepositoryImpl(
+        AccountLocalDataSource(database.accountDao, preferences),
+      );
+      late AccountsCubit accounts;
+      late CategoriesCubit categories;
+      await tester.runAsync(() async {
+        accounts = AccountsCubit(repository);
+        categories = CategoriesCubit(
+          CategoryRepositoryImpl(
+            CategoryLocalDataSource(database.categoryDao, preferences),
+          ),
+        );
+        await Future.wait([
+          accounts.stream.firstWhere(
+            (state) => state.status == AccountsStatus.ready,
+          ),
+          categories.stream.firstWhere(
+            (state) => state.status == CategoriesStatus.ready,
+          ),
+        ]);
+      });
+      addTearDown(accounts.close);
+      addTearDown(categories.close);
+
+      TransactionDraft? saved;
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider.value(value: accounts),
+            BlocProvider.value(value: categories),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.light(),
+            home: Scaffold(
+              body: Builder(
+                builder: (context) => TextButton(
+                  onPressed: () async =>
+                      saved = await showTransactionFormSheet(context),
+                  child: const Text('Открыть операцию'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Открыть операцию'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<SaveButton>(find.byType(SaveButton)).onPressed,
+        isNull,
+      );
+      await tester.tap(find.text('Выбрать счёт'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AccountsSheet), findsOneWidget);
+      expect(
+        find.text('У вас пока нет счетов. Добавьте счёт для операции.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.byTooltip('Добавить счёт'));
+      await tester.pumpAndSettle();
+      expect(find.text('Новый счёт'), findsOneWidget);
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Название счёта'),
+        'Карта',
+      );
+      await tester.runAsync(() async {
+        final created = accounts.stream.firstWhere(
+          (state) => state.accounts.any((account) => account.name == 'Карта'),
+        );
+        await tester.tap(find.text('Создать счёт'));
+        await created;
+      });
+      await tester.pumpAndSettle();
+      expect(find.text('Новый счёт'), findsNothing);
+      expect(find.byType(AccountsSheet), findsOneWidget);
+
+      await tester.runAsync(() async {
+        final loaded = accounts.stream.firstWhere(
+          (state) => state.accounts.length == 3,
+        );
+        for (final (name, currency) in [
+          ('Доллары', AccountCurrency.usd),
+          ('Копилка', AccountCurrency.kzt),
+        ]) {
+          await repository.add((
+            name: name,
+            type: AccountType.card,
+            currency: currency,
+            balanceMinor: 25000,
+            colorKey: 'blue',
+            note: '',
+          ));
+        }
+        await loaded;
+      });
+      await tester.pumpAndSettle();
+      final sheet = find.byType(AccountsSheet);
+      await tester.tap(
+        find.descendant(of: sheet, matching: find.text('Доллары')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<AmountField>(find.byType(AmountField)).currencySymbol,
+        r'$',
+      );
+
+      await tester.tap(find.text('Перевод'));
+      await tester.pumpAndSettle();
+      final transferDestination = find.text('Копилка');
+      await tester.tap(transferDestination);
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: sheet, matching: find.text('Доллары')),
+        findsNothing,
+      );
+      await tester.tap(
+        find.descendant(of: sheet, matching: find.text('Карта')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Поменять счета местами'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<AmountField>(find.byType(AmountField)).currencySymbol,
+        '₸',
+      );
+
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(AmountField),
+          matching: find.byType(EditableText),
+        ),
+        '100',
+      );
+      await tester.tap(find.text('Сохранить'));
+      await tester.pumpAndSettle();
+      final byName = {
+        for (final account in accounts.state.accounts) account.name: account.id,
+      };
+      expect(saved?.type, TransactionType.transfer);
+      expect(saved?.accountId, byName['Карта']);
+      expect(saved?.destinationAccountId, byName['Доллары']);
+    },
+  );
+}
