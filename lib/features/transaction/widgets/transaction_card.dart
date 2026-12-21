@@ -31,7 +31,7 @@ class TransactionCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: text.subtitle),
+                Text(title, style: text.titleSmall),
                 Text(dateAndAccount, style: text.caption),
               ],
             ),

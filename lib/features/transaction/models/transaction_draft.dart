@@ -7,8 +7,7 @@ class TransactionDraft {
   const TransactionDraft({
     required this.type,
     required this.amountMinor,
-    required this.category,
-    required this.iconAsset,
+    required this.categoryId,
     required this.date,
     required this.note,
     this.transferAccounts,
@@ -16,8 +15,7 @@ class TransactionDraft {
 
   final TransactionType type;
   final int amountMinor;
-  final String category;
-  final String iconAsset;
+  final String? categoryId;
   final DateTime date;
   final String note;
   final ({String from, String to})? transferAccounts;

@@ -6,6 +6,8 @@ import 'package:woolet/app/navigation/app_section.dart';
 import 'package:woolet/features/account/models/account.dart';
 import 'package:woolet/features/account/state/accounts_cubit.dart';
 import 'package:woolet/features/budget/widgets/budget_card.dart';
+import 'package:woolet/features/category/presentation/category_style.dart';
+import 'package:woolet/features/category/state/categories_cubit.dart';
 import 'package:woolet/features/home/widgets/home_cash_flow_summary.dart';
 import 'package:woolet/features/home/widgets/home_greeting_header.dart';
 import 'package:woolet/features/transaction/models/transaction_draft.dart';
@@ -36,6 +38,10 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     final accounts = context.watch<AccountsCubit>().state;
+    final categories = {
+      for (final category in context.watch<CategoriesCubit>().state.categories)
+        category.id: category,
+    };
     final navigationShell = StatefulNavigationShell.maybeOf(context);
 
     return SafeArea(
@@ -96,10 +102,16 @@ class _HomePageState extends State<HomePage> {
                       AppSpacings.space12,
                     ),
                     child: TransactionCard(
-                      title: transaction.category,
+                      title: transaction.type == TransactionType.transfer
+                          ? 'Перевод'
+                          : categories[transaction.categoryId]?.name ??
+                                'Без категории',
                       dateAndAccount: _transactionSubtitle(transaction),
                       amount: transaction.displayAmount,
-                      iconAsset: transaction.iconAsset,
+                      iconAsset: transaction.type == TransactionType.transfer
+                          ? AppIcons.arrowLeftRight
+                          : categories[transaction.categoryId]?.iconAsset ??
+                                AppIcons.ellipsis,
                     ),
                   ),
                 const Padding(

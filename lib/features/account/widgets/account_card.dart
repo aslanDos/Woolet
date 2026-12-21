@@ -26,7 +26,7 @@ class AccountCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(account.name, style: text.subtitle),
+                Text(account.name, style: text.titleSmall),
                 Text(account.description, style: text.caption),
               ],
             ),

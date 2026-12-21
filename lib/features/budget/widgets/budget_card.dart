@@ -44,7 +44,7 @@ class BudgetCard extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: .start,
                         children: [
-                          Text(title, style: text.subtitle),
+                          Text(title, style: text.titleSmall),
                           Text(
                             '${_amountFormat.format(spent)} ₸ из ${_amountFormat.format(limit)} ₸',
                             style: text.caption,

@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:woolet/features/category/domain/category.dart';
+import 'package:woolet/features/category/presentation/category_style.dart';
+import 'package:woolet/features/category/state/categories_cubit.dart';
 import 'package:woolet/features/transaction/models/transaction_draft.dart';
 import 'package:woolet/features/transaction/widgets/transaction_accounts.dart';
 import 'package:woolet/features/transaction/widgets/transaction_type_selector.dart';
@@ -14,8 +18,6 @@ import 'package:woolet/shared/widgets/app_text_field.dart';
 import 'package:woolet/shared/widgets/save_button.dart';
 
 const double _transactionSheetHeight = 580;
-
-typedef _TransactionCategory = ({String label, String iconAsset});
 
 Future<TransactionDraft?> showTransactionFormSheet(BuildContext context) =>
     showAppFormSheet<TransactionDraft>(
@@ -41,26 +43,6 @@ class _TransactionFormSheetState extends State<TransactionFormSheet> {
     balance: '32\u00a0300 ₸',
   );
 
-  static const _expenseCategories = <_TransactionCategory>[
-    (label: 'Еда', iconAsset: AppIcons.utensils),
-    (label: 'Транспорт', iconAsset: AppIcons.carFront),
-    (label: 'Жильё', iconAsset: AppIcons.house),
-    (label: 'Покупки', iconAsset: AppIcons.shoppingBag),
-    (label: 'Развлечения', iconAsset: AppIcons.gamepad),
-    (label: 'Здоровье', iconAsset: AppIcons.heart),
-    (label: 'Подписки', iconAsset: AppIcons.squarePlay),
-    (label: 'Другое', iconAsset: AppIcons.ellipsis),
-  ];
-  static const _incomeCategories = <_TransactionCategory>[
-    (label: 'Зарплата', iconAsset: AppIcons.banknote),
-    (label: 'Подарки', iconAsset: AppIcons.gift),
-    (label: 'Другое', iconAsset: AppIcons.ellipsis),
-  ];
-  static const _transferCategory = (
-    label: 'Перевод',
-    iconAsset: AppIcons.arrowLeftRight,
-  );
-
   final _formKey = GlobalKey<FormState>();
   final _amount = TextEditingController.fromValue(
     const TextEditingValue(
@@ -71,14 +53,8 @@ class _TransactionFormSheetState extends State<TransactionFormSheet> {
   final _note = TextEditingController();
   TransactionType _type = TransactionType.expense;
   bool _transferAccountsSwapped = false;
-  _TransactionCategory _category = _expenseCategories.first;
+  String? _categoryId;
   DateTime _date = DateUtils.dateOnly(DateTime.now());
-
-  List<_TransactionCategory> get _categories => switch (_type) {
-    TransactionType.expense => _expenseCategories,
-    TransactionType.income => _incomeCategories,
-    TransactionType.transfer => const [_transferCategory],
-  };
 
   @override
   void dispose() {
@@ -87,7 +63,8 @@ class _TransactionFormSheetState extends State<TransactionFormSheet> {
     super.dispose();
   }
 
-  void _save() {
+  void _save(String? categoryId) {
+    if (_type != TransactionType.transfer && categoryId == null) return;
     if (!_formKey.currentState!.validate()) return;
 
     final (source, destination) = _transferAccountsSwapped
@@ -98,8 +75,7 @@ class _TransactionFormSheetState extends State<TransactionFormSheet> {
       TransactionDraft(
         type: _type,
         amountMinor: parseAmountMinor(_amount.text)!,
-        category: _category.label,
-        iconAsset: _category.iconAsset,
+        categoryId: categoryId,
         date: _date,
         note: _note.text.trim(),
         transferAccounts: _type == TransactionType.transfer
@@ -122,69 +98,99 @@ class _TransactionFormSheetState extends State<TransactionFormSheet> {
   }
 
   @override
-  Widget build(BuildContext context) => AppFormSheet(
-    title: 'Новая транзакция',
-    preferredHeight: _transactionSheetHeight,
-    body: Form(
-      key: _formKey,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TransactionTypeSelector(
-            value: _type,
-            onChanged: (type) {
-              setState(() {
-                _type = type;
-                _category = _categories.first;
-              });
-            },
-          ),
-          const SizedBox(height: AppSpacings.space8),
-          AmountField(
-            controller: _amount,
-            currencySymbol: '₸',
-            autofocus: true,
-            validator: (input) => (parseAmountMinor(input ?? '') ?? 0) > 0
-                ? null
-                : 'Введите сумму больше нуля',
-          ),
-          const SizedBox(height: AppSpacings.space8),
-          TransactionAccounts(
-            primaryAccount: _primaryAccount,
-            secondaryAccount: _secondaryAccount,
-            isTransfer: _type == TransactionType.transfer,
-            swapped: _transferAccountsSwapped,
-            onSwap: () => setState(() {
-              _transferAccountsSwapped = !_transferAccountsSwapped;
-            }),
-          ),
-          const SizedBox(height: AppSpacings.space8),
-          if (_type != TransactionType.transfer) ...[
-            AppOptionPicker(
-              key: ValueKey(_type),
-              options: [
-                for (final category in _categories)
-                  AppPickerOption.icon(
-                    value: category,
-                    label: category.label,
-                    asset: category.iconAsset,
-                  ),
-              ],
-              selected: _category,
-              onChanged: (category) => setState(() => _category = category),
+  Widget build(BuildContext context) {
+    final cubit = context.watch<CategoriesCubit>();
+    final state = cubit.state;
+    final categoryType = switch (_type) {
+      TransactionType.expense => CategoryType.expenses,
+      TransactionType.income => CategoryType.income,
+      TransactionType.transfer => null,
+    };
+    final categories = [
+      for (final category in state.categories)
+        if (category.type == categoryType) category,
+    ];
+    final selectedId = categories.any((category) => category.id == _categoryId)
+        ? _categoryId
+        : categories.firstOrNull?.id;
+    final canSave =
+        categoryType == null ||
+        (state.status == CategoriesStatus.ready && selectedId != null);
+
+    return AppFormSheet(
+      title: 'Новая транзакция',
+      preferredHeight: _transactionSheetHeight,
+      body: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TransactionTypeSelector(
+              value: _type,
+              onChanged: (type) {
+                setState(() {
+                  _type = type;
+                  _categoryId = null;
+                });
+              },
             ),
             const SizedBox(height: AppSpacings.space8),
+            AmountField(
+              controller: _amount,
+              currencySymbol: '₸',
+              autofocus: true,
+              validator: (input) => (parseAmountMinor(input ?? '') ?? 0) > 0
+                  ? null
+                  : 'Введите сумму больше нуля',
+            ),
+            const SizedBox(height: AppSpacings.space8),
+            TransactionAccounts(
+              primaryAccount: _primaryAccount,
+              secondaryAccount: _secondaryAccount,
+              isTransfer: _type == TransactionType.transfer,
+              swapped: _transferAccountsSwapped,
+              onSwap: () => setState(() {
+                _transferAccountsSwapped = !_transferAccountsSwapped;
+              }),
+            ),
+            const SizedBox(height: AppSpacings.space8),
+            if (categoryType != null) ...[
+              if (state.status == CategoriesStatus.loading)
+                const Center(child: CircularProgressIndicator())
+              else if (state.status == CategoriesStatus.failed)
+                TextButton(
+                  onPressed: cubit.retry,
+                  child: const Text('Повторить загрузку категорий'),
+                )
+              else if (selectedId != null)
+                AppOptionPicker<String>(
+                  key: ValueKey(_type),
+                  options: [
+                    for (final category in categories)
+                      AppPickerOption.icon(
+                        value: category.id,
+                        label: category.name,
+                        asset: category.iconAsset,
+                      ),
+                  ],
+                  selected: selectedId,
+                  onChanged: (id) => setState(() => _categoryId = id),
+                )
+              else
+                const Text('Нет категорий для этого типа операции.'),
+              const SizedBox(height: AppSpacings.space8),
+            ],
+            DateSelector(date: _date, onPressed: _pickDate),
+            const SizedBox(height: AppSpacings.space8),
+            AppTextField(
+              controller: _note,
+              label: 'Заметка (необязательно)',
+              leading: const AppRowIcon(asset: AppIcons.stickyNote),
+            ),
           ],
-          DateSelector(date: _date, onPressed: _pickDate),
-          const SizedBox(height: AppSpacings.space8),
-          AppTextField(
-            controller: _note,
-            label: 'Заметка (необязательно)',
-            leading: const AppRowIcon(asset: AppIcons.stickyNote),
-          ),
-        ],
+        ),
       ),
-    ),
-    footer: SaveButton(onPressed: _save),
-  );
+      footer: SaveButton(onPressed: canSave ? () => _save(selectedId) : null),
+    );
+  }
 }

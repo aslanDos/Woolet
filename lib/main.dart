@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:woolet/app/database/app_database.dart';
 import 'package:woolet/app/router/app_router.dart';
 import 'package:woolet/app/theme/app_theme.dart';
 import 'package:woolet/app/theme/app_theme_cubit.dart';
 import 'package:woolet/features/account/state/accounts_cubit.dart';
+import 'package:woolet/features/category/data/drift_category_repository.dart';
 import 'package:woolet/features/category/state/categories_cubit.dart';
 
 Future<void> main() async {
@@ -21,12 +23,17 @@ Future<void> main() async {
   });
   final preferences = await SharedPreferences.getInstance();
 
+  final database = AppDatabase();
+
   runApp(
     MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => AppThemeCubit(preferences)),
         BlocProvider(create: (_) => AccountsCubit(preferences)),
-        BlocProvider(create: (_) => CategoriesCubit(preferences)),
+        BlocProvider(
+          create: (_) =>
+              CategoriesCubit(DriftCategoryRepository(database, preferences)),
+        ),
       ],
       child: const WooletApp(),
     ),
