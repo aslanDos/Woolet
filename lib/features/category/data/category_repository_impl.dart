@@ -34,4 +34,7 @@ class CategoryRepositoryImpl implements CategoryRepository {
   @override
   Future<void> move(String id, CategoryMove direction) =>
       _localDataSource.move(id, direction);
+
+  @override
+  Future<void> delete(String id) => _localDataSource.delete(id);
 }

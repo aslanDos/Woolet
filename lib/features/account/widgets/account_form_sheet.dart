@@ -8,6 +8,7 @@ import 'package:woolet/shared/constants/app_constants.dart';
 import 'package:woolet/shared/formatters/amount_parser.dart';
 import 'package:woolet/shared/icons/app_icons.dart';
 import 'package:woolet/shared/widgets/amount_field.dart';
+import 'package:woolet/shared/widgets/app_delete_button.dart';
 import 'package:woolet/shared/widgets/app_form_sheet.dart';
 import 'package:woolet/shared/widgets/app_option_picker.dart';
 import 'package:woolet/shared/widgets/app_row_icon.dart';
@@ -22,6 +23,7 @@ Future<void> showAccountFormSheet(BuildContext context, {Account? account}) {
     context: context,
     builder: (_) => AccountFormSheet(
       account: account,
+      onDelete: account == null ? null : () => accounts.delete(account.id),
       onSave: account == null
           ? accounts.add
           : (details) => accounts.update(account.id, details),
@@ -30,9 +32,15 @@ Future<void> showAccountFormSheet(BuildContext context, {Account? account}) {
 }
 
 class AccountFormSheet extends StatefulWidget {
-  const AccountFormSheet({required this.onSave, this.account, super.key});
+  const AccountFormSheet({
+    required this.onSave,
+    this.account,
+    this.onDelete,
+    super.key,
+  });
 
   final Account? account;
+  final Future<void> Function()? onDelete;
   final Future<void> Function(AccountDetails) onSave;
 
   @override
@@ -111,6 +119,14 @@ class _AccountFormSheetState extends State<AccountFormSheet> {
 
     return AppFormSheet(
       title: widget.account == null ? 'Новый счёт' : 'Редактировать счёт',
+      headerAction: widget.account == null
+          ? null
+          : AppDeleteButton(
+              tooltip: 'Удалить счёт',
+              message:
+                  'Счёт «${widget.account!.name}» и его баланс будут удалены.',
+              onDelete: _saving ? null : widget.onDelete,
+            ),
       preferredHeight: 580,
       body: AbsorbPointer(
         absorbing: _saving,

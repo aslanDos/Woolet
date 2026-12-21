@@ -5,6 +5,7 @@ import 'package:woolet/features/category/domain/category.dart';
 import 'package:woolet/features/category/presentation/category_style.dart';
 import 'package:woolet/features/category/cubit/categories_cubit.dart';
 import 'package:woolet/shared/constants/app_constants.dart';
+import 'package:woolet/shared/widgets/app_delete_button.dart';
 import 'package:woolet/shared/widgets/app_form_sheet.dart';
 import 'package:woolet/shared/widgets/app_option_picker.dart';
 import 'package:woolet/shared/widgets/app_row_icon.dart';
@@ -22,6 +23,7 @@ Future<bool?> showCategoryFormSheet(
     builder: (_) => CategoryFormSheet(
       type: type,
       category: category,
+      onDelete: category == null ? null : () => categories.delete(category.id),
       onSave: (details) => category == null
           ? categories.add(type, details)
           : categories.update(category.id, details),
@@ -34,11 +36,13 @@ class CategoryFormSheet extends StatefulWidget {
     required this.type,
     required this.onSave,
     this.category,
+    this.onDelete,
     super.key,
   });
 
   final CategoryType type;
   final Category? category;
+  final Future<void> Function()? onDelete;
   final Future<void> Function(CategoryDetails) onSave;
 
   @override
@@ -106,6 +110,13 @@ class _CategoryFormSheetState extends State<CategoryFormSheet> {
       title: widget.category == null
           ? 'Новая категория'
           : 'Редактировать категорию',
+      headerAction: widget.category == null
+          ? null
+          : AppDeleteButton(
+              tooltip: 'Удалить категорию',
+              message: 'Категория «${widget.category!.name}» будет удалена.',
+              onDelete: _saving ? null : widget.onDelete,
+            ),
       preferredHeight: 480,
       body: AbsorbPointer(
         absorbing: _saving,

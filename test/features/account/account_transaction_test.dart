@@ -12,9 +12,12 @@ import 'package:woolet/features/account/data/datasource/account_local_data_sourc
 import 'package:woolet/features/account/domain/account.dart';
 import 'package:woolet/features/account/widgets/accounts_sheet.dart';
 import 'package:woolet/features/category/cubit/categories_cubit.dart';
+import 'package:woolet/features/transaction/cubit/transactions_cubit.dart';
+import 'package:woolet/features/transaction/data/datasource/transaction_local_data_source.dart';
+import 'package:woolet/features/transaction/data/transaction_repository_impl.dart';
 import 'package:woolet/features/category/data/category_repository_impl.dart';
 import 'package:woolet/features/category/data/datasource/category_local_data_source.dart';
-import 'package:woolet/features/transaction/models/transaction_draft.dart';
+import 'package:woolet/features/transaction/domain/transaction.dart';
 import 'package:woolet/features/transaction/widgets/transaction_form_sheet.dart';
 import 'package:woolet/shared/icons/app_icons.dart';
 import 'package:woolet/shared/widgets/account_selector.dart';
@@ -36,8 +39,17 @@ void main() {
         AccountLocalDataSource(database.accountDao, preferences),
       );
       late AccountsCubit accounts;
+      late TransactionsCubit transactions;
       late CategoriesCubit categories;
       await tester.runAsync(() async {
+        transactions = TransactionsCubit(
+          TransactionRepositoryImpl(
+            TransactionLocalDataSource(database.transactionDao),
+          ),
+        );
+        await transactions.stream.firstWhere(
+          (state) => state.status == TransactionsStatus.ready,
+        );
         accounts = AccountsCubit(repository);
         categories = CategoriesCubit(
           CategoryRepositoryImpl(
@@ -54,22 +66,22 @@ void main() {
         ]);
       });
       addTearDown(accounts.close);
+      addTearDown(transactions.close);
       addTearDown(categories.close);
 
-      TransactionDraft? saved;
       await tester.pumpWidget(
         MultiBlocProvider(
           providers: [
             BlocProvider.value(value: accounts),
             BlocProvider.value(value: categories),
+            BlocProvider.value(value: transactions),
           ],
           child: MaterialApp(
             theme: AppTheme.light(),
             home: Scaffold(
               body: Builder(
                 builder: (context) => TextButton(
-                  onPressed: () async =>
-                      saved = await showTransactionFormSheet(context),
+                  onPressed: () => showTransactionFormSheet(context),
                   child: const Text('Открыть операцию'),
                 ),
               ),
@@ -179,14 +191,23 @@ void main() {
         ),
         '100',
       );
-      await tester.tap(find.text('Сохранить'));
+      await tester.runAsync(() async {
+        final saved = transactions.stream.firstWhere(
+          (state) => state.transactions.isNotEmpty,
+        );
+        final changed = accounts.stream.first;
+        await tester.tap(find.text('Сохранить'));
+        await Future.wait([saved, changed]);
+      });
       await tester.pumpAndSettle();
+      final saved = transactions.state.transactions.single.details;
+      expect(saved.destinationAmountMinor, 20);
       final byName = {
         for (final account in accounts.state.accounts) account.name: account.id,
       };
-      expect(saved?.type, TransactionType.transfer);
-      expect(saved?.accountId, byName['Карта']);
-      expect(saved?.destinationAccountId, byName['Доллары']);
+      expect(saved.type, TransactionType.transfer);
+      expect(saved.accountId, byName['Карта']);
+      expect(saved.destinationAccountId, byName['Доллары']);
     },
   );
 }

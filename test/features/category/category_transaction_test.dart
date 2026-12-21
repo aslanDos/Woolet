@@ -12,6 +12,9 @@ import 'package:woolet/features/account/domain/account.dart';
 import 'package:woolet/features/category/data/category_repository_impl.dart';
 import 'package:woolet/features/category/data/datasource/category_local_data_source.dart';
 import 'package:woolet/features/category/cubit/categories_cubit.dart';
+import 'package:woolet/features/transaction/cubit/transactions_cubit.dart';
+import 'package:woolet/features/transaction/data/datasource/transaction_local_data_source.dart';
+import 'package:woolet/features/transaction/data/transaction_repository_impl.dart';
 import 'package:woolet/features/home/pages/home_page.dart';
 import 'package:woolet/shared/widgets/amount_field.dart';
 
@@ -32,9 +35,18 @@ void main() {
       final accountRepository = AccountRepositoryImpl(
         AccountLocalDataSource(database.accountDao, preferences),
       );
+      late TransactionsCubit transactions;
       late CategoriesCubit categories;
       late AccountsCubit accounts;
       await tester.runAsync(() async {
+        transactions = TransactionsCubit(
+          TransactionRepositoryImpl(
+            TransactionLocalDataSource(database.transactionDao),
+          ),
+        );
+        await transactions.stream.firstWhere(
+          (state) => state.status == TransactionsStatus.ready,
+        );
         await accountRepository.add((
           name: 'Рабочая карта',
           type: AccountType.card,
@@ -54,12 +66,14 @@ void main() {
       });
       addTearDown(categories.close);
       addTearDown(accounts.close);
+      addTearDown(transactions.close);
 
       await tester.pumpWidget(
         MultiBlocProvider(
           providers: [
             BlocProvider.value(value: accounts),
             BlocProvider.value(value: categories),
+            BlocProvider.value(value: transactions),
           ],
           child: MaterialApp(
             theme: AppTheme.light(),
@@ -80,10 +94,44 @@ void main() {
         ),
         '100',
       );
-      await tester.tap(find.text('Сохранить'));
+      await tester.runAsync(() async {
+        final saved = transactions.stream.firstWhere(
+          (state) => state.transactions.isNotEmpty,
+        );
+        final changed = accounts.stream.first;
+        await tester.tap(find.text('Сохранить'));
+        await Future.wait([saved, changed]);
+      });
       await tester.pumpAndSettle();
       expect(find.text('Зарплата'), findsOneWidget);
       expect(find.text('Сегодня · Рабочая карта'), findsOneWidget);
+
+      final originalId = transactions.state.transactions.single.id;
+      expect(accounts.state.accounts.single.balanceMinor, 30000);
+      await tester.tap(find.text('Сегодня · Рабочая карта'));
+      await tester.pumpAndSettle();
+      expect(find.text('Редактировать транзакцию'), findsOneWidget);
+      expect(
+        tester.widget<AmountField>(find.byType(AmountField)).controller.text,
+        '100',
+      );
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(AmountField),
+          matching: find.byType(EditableText),
+        ),
+        '25,50',
+      );
+      await tester.runAsync(() async {
+        final saved = transactions.stream.first;
+        final changed = accounts.stream.first;
+        await tester.tap(find.text('Сохранить'));
+        await Future.wait([saved, changed]);
+      });
+      await tester.pumpAndSettle();
+      expect(transactions.state.transactions.single.id, originalId);
+      expect(accounts.state.accounts.single.balanceMinor, 22550);
+      expect(find.text('Редактировать транзакцию'), findsNothing);
 
       final salary = categories.state.categories.singleWhere(
         (category) => category.name == 'Зарплата',
@@ -102,6 +150,28 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Оклад'), findsOneWidget);
       expect(find.text('Зарплата'), findsNothing);
+
+      await tester.tap(find.text('Оклад'));
+      await tester.pumpAndSettle();
+      final trash = find.byTooltip('Удалить транзакцию');
+      await tester.tap(trash);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Отмена'));
+      await tester.pumpAndSettle();
+      expect(transactions.state.transactions.single.id, originalId);
+      await tester.tap(trash);
+      await tester.pumpAndSettle();
+      await tester.runAsync(() async {
+        final removed = transactions.stream.first;
+        final changed = accounts.stream.first;
+        await tester.tap(find.text('Удалить'));
+        await Future.wait([removed, changed])
+            .timeout(const Duration(seconds: 5));
+      });
+      await tester.pumpAndSettle();
+      expect(find.text('Редактировать транзакцию'), findsNothing);
+      expect(find.text('У вас пока нет операций.'), findsOneWidget);
+      expect(accounts.state.accounts.single.balanceMinor, 20000);
     },
   );
 }

@@ -2,7 +2,18 @@ import 'package:equatable/equatable.dart';
 
 enum AccountType { card, cash, savings }
 
-enum AccountCurrency { kzt, usd }
+enum AccountCurrency {
+  kzt(1),
+  usd(500);
+
+  const AccountCurrency(this.rateToTenge);
+  final int rateToTenge;
+
+  int convertMinor(int amount, AccountCurrency target) {
+    final rate = target.rateToTenge;
+    return (amount * rateToTenge + rate ~/ 2) ~/ rate;
+  }
+}
 
 typedef AccountDetails = ({
   String name,

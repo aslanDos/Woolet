@@ -17,6 +17,8 @@ class CategoryLocalDataSource {
   final CategoryDao _dao;
   final SharedPreferences _preferences;
 
+  Future<void> delete(String id) => _dao.deleteCategory(id);
+
   Stream<List<CategoryRow>> watchCategories() async* {
     await _dao.initializeCatalog(_catalogMigration, _initialCatalog);
     yield* _dao.watchCategories();

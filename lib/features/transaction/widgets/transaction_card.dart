@@ -6,6 +6,7 @@ import 'package:woolet/shared/widgets/app_category_card.dart';
 /// Displays a transaction's category, date and account, and signed amount.
 class TransactionCard extends StatelessWidget {
   const TransactionCard({
+    required this.onTap,
     required this.title,
     required this.dateAndAccount,
     required this.amount,
@@ -13,6 +14,7 @@ class TransactionCard extends StatelessWidget {
     super.key,
   });
 
+  final VoidCallback onTap;
   final String title;
   final String dateAndAccount;
   final String amount;
@@ -23,28 +25,32 @@ class TransactionCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
 
     return AppCategoryCard(
+      onTap: onTap,
       iconAsset: iconAsset,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: text.titleSmall),
-                Text(dateAndAccount, style: text.caption),
-              ],
+      child: LayoutBuilder(
+        builder: (context, constraints) => Row(
+          children: [
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: text.titleSmall),
+                  Text(dateAndAccount, style: text.caption),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: AppSpacings.space6),
-          Flexible(
-            child: Text(
-              amount,
-              style: text.amountSmall,
-              textAlign: TextAlign.end,
+            const SizedBox(width: AppSpacings.space6),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: constraints.maxWidth / 2),
+              child: Text(
+                amount,
+                style: text.amountSmall,
+                textAlign: TextAlign.end,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

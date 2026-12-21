@@ -12,6 +12,8 @@ class AccountLocalDataSource {
   final AccountDao _dao;
   final SharedPreferences _preferences;
 
+  Future<void> delete(int id) => _dao.deleteAccount(id);
+
   Stream<List<AccountRow>> watchAccounts() async* {
     await _dao.importAccounts(_migrationId, _readLegacyAccounts);
     yield* _dao.watchAccounts();

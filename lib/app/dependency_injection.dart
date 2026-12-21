@@ -10,6 +10,10 @@ import 'package:woolet/features/category/cubit/categories_cubit.dart';
 import 'package:woolet/features/category/data/category_repository_impl.dart';
 import 'package:woolet/features/category/data/datasource/category_local_data_source.dart';
 import 'package:woolet/features/category/domain/category_repository.dart';
+import 'package:woolet/features/transaction/cubit/transactions_cubit.dart';
+import 'package:woolet/features/transaction/data/datasource/transaction_local_data_source.dart';
+import 'package:woolet/features/transaction/data/transaction_repository_impl.dart';
+import 'package:woolet/features/transaction/domain/transaction_repository.dart';
 
 final getIt = GetIt.instance;
 
@@ -31,6 +35,11 @@ Future<void> dependencyInjection() async {
         ),
       ),
     )
+    ..registerLazySingleton<TransactionRepository>(
+      () => TransactionRepositoryImpl(
+        TransactionLocalDataSource(getIt<AppDatabase>().transactionDao),
+      ),
+    )
     ..registerLazySingleton<CategoryRepository>(
       () => CategoryRepositoryImpl(
         CategoryLocalDataSource(
@@ -47,6 +56,9 @@ Future<void> dependencyInjection() async {
     )
     ..registerFactory<AccountsCubit>(
       () => AccountsCubit(getIt<AccountRepository>()),
+    )
+    ..registerFactory<TransactionsCubit>(
+      () => TransactionsCubit(getIt<TransactionRepository>()),
     )
     ..registerFactory<CategoriesCubit>(
       () => CategoriesCubit(getIt<CategoryRepository>()),

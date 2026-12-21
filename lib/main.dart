@@ -8,6 +8,7 @@ import 'package:woolet/app/theme/app_theme.dart';
 import 'package:woolet/app/theme/app_theme_cubit.dart';
 import 'package:woolet/features/account/cubit/accounts_cubit.dart';
 import 'package:woolet/features/category/cubit/categories_cubit.dart';
+import 'package:woolet/features/transaction/cubit/transactions_cubit.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,6 +28,7 @@ Future<void> main() async {
         BlocProvider(create: (_) => getIt<AppThemeCubit>()),
         BlocProvider(create: (_) => getIt<AccountsCubit>()),
         BlocProvider(create: (_) => getIt<CategoriesCubit>()),
+        BlocProvider(create: (_) => getIt<TransactionsCubit>()),
       ],
       child: const WooletApp(),
     ),

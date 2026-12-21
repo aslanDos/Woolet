@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:woolet/features/transaction/models/transaction_draft.dart';
+import 'package:woolet/features/transaction/domain/transaction.dart';
 import 'package:woolet/shared/icons/app_icons.dart';
 import 'package:woolet/shared/widgets/app_segmented_control.dart';
 

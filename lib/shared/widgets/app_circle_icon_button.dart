@@ -12,6 +12,7 @@ class AppCircleIconButton extends StatelessWidget {
     this.buttonSize = AppSizes.size40,
     this.iconSize = AppSizes.size20,
     this.iconColor,
+    this.backgroundColor,
     super.key,
   });
 
@@ -22,12 +23,14 @@ class AppCircleIconButton extends StatelessWidget {
   final double buttonSize;
   final double iconSize;
   final Color? iconColor;
+  final Color? backgroundColor;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final icon = SvgPicture.asset(
       iconAsset,
+      excludeFromSemantics: true,
       width: iconSize,
       height: iconSize,
       colorFilter: ColorFilter.mode(
@@ -40,7 +43,7 @@ class AppCircleIconButton extends StatelessWidget {
       onPressed: onPressed,
       tooltip: tooltip,
       style: IconButton.styleFrom(
-        backgroundColor: colors.surfaceContainer,
+        backgroundColor: backgroundColor ?? colors.surfaceContainer,
         disabledBackgroundColor: colors.surfaceContainer,
         minimumSize: Size.square(buttonSize),
         fixedSize: Size.square(buttonSize),

@@ -11,33 +11,25 @@ import 'package:woolet/features/category/presentation/category_style.dart';
 import 'package:woolet/features/category/cubit/categories_cubit.dart';
 import 'package:woolet/features/home/widgets/home_cash_flow_summary.dart';
 import 'package:woolet/features/home/widgets/home_greeting_header.dart';
-import 'package:woolet/features/transaction/models/transaction_draft.dart';
+import 'package:woolet/features/transaction/cubit/transactions_cubit.dart';
+import 'package:woolet/features/transaction/domain/transaction.dart';
+import 'package:woolet/features/transaction/presentation/transaction_style.dart';
 import 'package:woolet/features/transaction/widgets/transaction_card.dart';
 import 'package:woolet/features/transaction/widgets/transaction_form_sheet.dart';
 import 'package:woolet/shared/constants/app_constants.dart';
 import 'package:woolet/shared/icons/app_icons.dart';
 import 'package:woolet/shared/widgets/app_action_button.dart';
 import 'package:woolet/shared/widgets/app_balance_card.dart';
+import 'package:woolet/shared/widgets/app_empty_state.dart';
 import 'package:woolet/shared/widgets/app_section_header.dart';
 
-class HomePage extends StatefulWidget {
+class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
   @override
-  State<HomePage> createState() => _HomePageState();
-}
-
-class _HomePageState extends State<HomePage> {
-  final List<TransactionDraft> _transactions = [];
-
-  Future<void> _addTransaction() async {
-    final transaction = await showTransactionFormSheet(context);
-    if (!mounted || transaction == null) return;
-    setState(() => _transactions.insert(0, transaction));
-  }
-
-  @override
   Widget build(BuildContext context) {
+    final cubit = context.watch<TransactionsCubit>();
+    final state = cubit.state;
     final accounts = context.watch<AccountsCubit>().state.accounts;
     final accountsById = {for (final account in accounts) account.id: account};
     final categories = {
@@ -68,12 +60,7 @@ class _HomePageState extends State<HomePage> {
                             navigationShell.goBranch(AppSection.accounts.index),
                 ),
                 const SizedBox(height: AppSpacings.space8),
-                const HomeCashFlowSummary(
-                  income: '450 000 ₸',
-                  incomeChange: '+8%',
-                  expenses: '167 700 ₸',
-                  expensesChange: '−12%',
-                ),
+                HomeCashFlowSummary(transactions: state.transactions),
                 const SizedBox(height: AppSpacings.space8),
                 const AppSectionHeader(
                   title: 'Бюджеты',
@@ -95,7 +82,16 @@ class _HomePageState extends State<HomePage> {
                   title: 'Последние операции',
                   actionLabel: 'Все операции',
                 ),
-                for (final transaction in _transactions)
+                if (state.status == TransactionsStatus.loading)
+                  const Center(child: CircularProgressIndicator())
+                else if (state.status == TransactionsStatus.failed)
+                  TextButton(
+                    onPressed: cubit.retry,
+                    child: const Text('Повторить загрузку операций'),
+                  )
+                else if (state.transactions.isEmpty)
+                  const AppEmptyState(message: 'У вас пока нет операций.'),
+                for (final transaction in state.transactions)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(
                       AppSpacings.space16,
@@ -104,32 +100,29 @@ class _HomePageState extends State<HomePage> {
                       AppSpacings.space12,
                     ),
                     child: TransactionCard(
-                      title: transaction.type == TransactionType.transfer
+                      key: ValueKey(transaction.id),
+                      onTap: () => showTransactionFormSheet(
+                        context,
+                        transaction: transaction,
+                      ),
+                      title:
+                          transaction.details.type == TransactionType.transfer
                           ? 'Перевод'
-                          : categories[transaction.categoryId]?.name ??
+                          : categories[transaction.details.categoryId]?.name ??
                                 'Без категории',
                       dateAndAccount: _transactionSubtitle(
-                        transaction,
+                        transaction.details,
                         accountsById,
                       ),
-                      amount: transaction.displayAmount,
-                      iconAsset: transaction.type == TransactionType.transfer
+                      amount: transaction.details.displayAmount,
+                      iconAsset:
+                          transaction.details.type == TransactionType.transfer
                           ? AppIcons.arrowLeftRight
-                          : categories[transaction.categoryId]?.iconAsset ??
+                          : categories[transaction.details.categoryId]
+                                    ?.iconAsset ??
                                 AppIcons.ellipsis,
                     ),
                   ),
-                const Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: AppSpacings.space16,
-                  ),
-                  child: TransactionCard(
-                    title: 'Продукты',
-                    dateAndAccount: 'Сегодня · Kaspi Gold',
-                    amount: '− 18 200 ₸',
-                    iconAsset: AppIcons.shoppingCart,
-                  ),
-                ),
               ],
             ),
           ),
@@ -143,7 +136,7 @@ class _HomePageState extends State<HomePage> {
                 AppSpacings.space16,
               ),
               child: AppActionButton(
-                onPressed: _addTransaction,
+                onPressed: () => showTransactionFormSheet(context),
                 iconAsset: AppIcons.plus,
                 tooltip: 'Добавить операцию',
               ),
@@ -155,7 +148,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   String _transactionSubtitle(
-    TransactionDraft transaction,
+    TransactionDetails transaction,
     Map<int, Account> accounts,
   ) {
     final date = transaction.date;

@@ -20,6 +20,7 @@ abstract final class AppIcons {
   static const arrowLeftRight = '$_lucide/arrow-left-right.svg';
   static const arrowUpDown = '$_lucide/arrow-up-down.svg';
   static const shoppingCart = '$_lucide/shopping-cart.svg';
+  static const trash = '$_lucide/trash-2.svg';
   static const plus = '$_lucide/plus.svg';
   static const minus = '$_lucide/minus.svg';
   static const close = '$_lucide/x.svg';

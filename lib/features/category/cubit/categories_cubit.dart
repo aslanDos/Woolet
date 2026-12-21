@@ -54,4 +54,6 @@ class CategoriesCubit extends Cubit<CategoriesState> {
     await cancellation;
     await closing;
   }
+
+  Future<void> delete(String id) => _repository.delete(id);
 }

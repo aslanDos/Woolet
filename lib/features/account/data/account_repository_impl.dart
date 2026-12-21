@@ -30,4 +30,7 @@ class AccountRepositoryImpl implements AccountRepository {
   @override
   Future<void> update(int id, AccountDetails details) =>
       _localDataSource.update(id, details);
+
+  @override
+  Future<void> delete(int id) => _localDataSource.delete(id);
 }

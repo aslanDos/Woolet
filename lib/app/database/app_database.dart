@@ -7,6 +7,9 @@ import 'package:woolet/features/account/domain/account.dart';
 import 'package:woolet/features/category/data/models/categories_table.dart';
 import 'package:woolet/features/category/data/models/category_dao.dart';
 import 'package:woolet/features/category/domain/category.dart';
+import 'package:woolet/features/transaction/data/models/transaction_dao.dart';
+import 'package:woolet/features/transaction/data/models/transactions_table.dart';
+import 'package:woolet/features/transaction/domain/transaction.dart';
 
 part 'app_database.g.dart';
 
@@ -18,8 +21,8 @@ class CompletedDataMigrations extends Table {
 }
 
 @DriftDatabase(
-  tables: [Categories, CompletedDataMigrations, Accounts],
-  daos: [CategoryDao, AccountDao],
+  tables: [Categories, CompletedDataMigrations, Accounts, Transactions],
+  daos: [CategoryDao, AccountDao, TransactionDao],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
@@ -34,12 +37,13 @@ class AppDatabase extends _$AppDatabase {
       );
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onUpgrade: (migrator, from, to) async {
       if (from < 2) await migrator.createTable(accounts);
+      if (from < 3) await migrator.createTable(transactions);
     },
   );
 }

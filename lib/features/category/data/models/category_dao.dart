@@ -3,6 +3,7 @@ import 'package:woolet/app/database/app_database.dart';
 import 'package:woolet/features/category/data/models/categories_table.dart';
 import 'package:woolet/features/category/domain/category.dart';
 import 'package:woolet/features/category/domain/category_repository.dart';
+import 'package:woolet/shared/domain/record_in_use.dart';
 
 part 'category_dao.g.dart';
 
@@ -93,4 +94,12 @@ class CategoryDao extends DatabaseAccessor<AppDatabase>
       CategoriesCompanion(sortOrder: Value(current.sortOrder)),
     );
   });
+
+  Future<void> deleteCategory(String id) async {
+    final linked = select(attachedDatabase.transactions)
+      ..where((row) => row.categoryId.equals(id));
+    final query = delete(categories)
+      ..where((row) => row.id.equals(id) & notExistsQuery(linked));
+    if (await query.go() == 0) throw const RecordInUse();
+  }
 }

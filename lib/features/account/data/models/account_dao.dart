@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:woolet/app/database/app_database.dart';
 import 'package:woolet/features/account/data/models/accounts_table.dart';
 import 'package:woolet/features/account/domain/account.dart';
+import 'package:woolet/shared/domain/record_in_use.dart';
 
 part 'account_dao.g.dart';
 
@@ -50,4 +51,14 @@ class AccountDao extends DatabaseAccessor<AppDatabase> with _$AccountDaoMixin {
         colorKey: details.colorKey,
         note: details.note,
       );
+
+  Future<void> deleteAccount(int id) async {
+    final linked = select(attachedDatabase.transactions)
+      ..where(
+        (row) => row.accountId.equals(id) | row.destinationAccountId.equals(id),
+      );
+    final query = delete(accounts)
+      ..where((row) => row.id.equals(id) & notExistsQuery(linked));
+    if (await query.go() == 0) throw const RecordInUse();
+  }
 }

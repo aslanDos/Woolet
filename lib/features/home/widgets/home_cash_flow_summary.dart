@@ -2,40 +2,58 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:woolet/app/theme/app_colors.dart';
 import 'package:woolet/app/theme/app_text_theme.dart';
+import 'package:woolet/features/account/domain/account.dart';
+import 'package:woolet/features/account/presentation/account_style.dart';
+import 'package:woolet/features/transaction/domain/transaction.dart';
 import 'package:woolet/shared/constants/app_constants.dart';
 import 'package:woolet/shared/icons/app_icons.dart';
 
 /// Shows the income and expense totals and their change from the prior period.
 class HomeCashFlowSummary extends StatelessWidget {
-  const HomeCashFlowSummary({
-    required this.income,
-    required this.incomeChange,
-    required this.expenses,
-    required this.expensesChange,
-    super.key,
-  });
+  const HomeCashFlowSummary({required this.transactions, super.key});
 
-  final String income;
-  final String incomeChange;
-  final String expenses;
-  final String expensesChange;
+  final List<Transaction> transactions;
 
   @override
   Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final current = DateTime(now.year, now.month);
+    final previous = DateTime(now.year, now.month - 1);
+
+    int total(TransactionType type, DateTime month) {
+      var result = 0;
+      for (final transaction in transactions) {
+        final details = transaction.details;
+        if (details.type == type &&
+            DateUtils.isSameMonth(details.date, month)) {
+          result += details.amountMinor * details.currency.rateToTenge;
+        }
+      }
+      return result;
+    }
+
+    String? change(int value, int baseline) {
+      if (baseline == 0) return null;
+      final percent = ((value - baseline) * 100 / baseline).round();
+      return '${percent > 0 ? '+' : ''}$percent%';
+    }
+
+    final income = total(TransactionType.income, current);
+    final expenses = total(TransactionType.expense, current);
     final colors = Theme.of(context).colorScheme;
     final status = AppStatusColors.of(context);
     final incomeCard = _CashFlowCard(
       title: 'Доходы',
-      amount: income,
-      change: incomeChange,
+      amount: AccountCurrency.kzt.formatBalance(income),
+      change: change(income, total(TransactionType.income, previous)),
       icon: AppIcons.arrowDownLeft,
       iconColor: status.success,
       iconBackground: status.successBackground,
     );
     final expensesCard = _CashFlowCard(
       title: 'Расходы',
-      amount: expenses,
-      change: expensesChange,
+      amount: AccountCurrency.kzt.formatBalance(expenses),
+      change: change(expenses, total(TransactionType.expense, previous)),
       icon: AppIcons.arrowUpRight,
       iconColor: colors.onErrorContainer,
       iconBackground: colors.errorContainer,
@@ -82,7 +100,7 @@ class _CashFlowCard extends StatelessWidget {
 
   final String title;
   final String amount;
-  final String change;
+  final String? change;
   final String icon;
   final Color iconColor;
   final Color iconBackground;
@@ -135,27 +153,29 @@ class _CashFlowCard extends StatelessWidget {
                           style: text.caption.copyWith(color: colors.onSurface),
                         ),
                       ),
-                      const SizedBox(width: AppSpacings.space4),
-                      DecoratedBox(
-                        decoration: ShapeDecoration(
-                          color: iconBackground,
-                          shape: const StadiumBorder(),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacings.space6,
-                            vertical: AppSpacings.space2,
+                      if (change case final change?) ...[
+                        const SizedBox(width: AppSpacings.space4),
+                        DecoratedBox(
+                          decoration: ShapeDecoration(
+                            color: iconBackground,
+                            shape: const StadiumBorder(),
                           ),
-                          child: Text(
-                            change,
-                            style: text.labelSmall!.copyWith(
-                              color: iconColor,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: 0,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacings.space6,
+                              vertical: AppSpacings.space2,
+                            ),
+                            child: Text(
+                              change,
+                              style: text.labelSmall!.copyWith(
+                                color: iconColor,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: 0,
+                              ),
                             ),
                           ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
                   const SizedBox(height: AppSpacings.space2),

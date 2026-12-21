@@ -46,4 +46,6 @@ class AccountsCubit extends Cubit<AccountsState> {
     await cancellation;
     await closing;
   }
+
+  Future<void> delete(int id) => _repository.delete(id);
 }

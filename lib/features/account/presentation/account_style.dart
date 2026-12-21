@@ -62,9 +62,7 @@ extension AccountStyle on Account {
 String totalAccountBalance(Iterable<Account> accounts) {
   var totalMinor = 0;
   for (final account in accounts) {
-    // Preserve the balance summary's existing fixed conversion.
-    final rate = account.currency == AccountCurrency.kzt ? 1 : 500;
-    totalMinor += account.balanceMinor * rate;
+    totalMinor += account.balanceMinor * account.currency.rateToTenge;
   }
   return AccountCurrency.kzt.formatBalance(totalMinor);
 }
