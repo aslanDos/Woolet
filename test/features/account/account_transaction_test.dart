@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:woolet/app/database/app_database.dart';
+import 'package:woolet/app/theme/app_palette.dart';
 import 'package:woolet/app/theme/app_theme.dart';
 import 'package:woolet/features/account/cubit/accounts_cubit.dart';
 import 'package:woolet/features/account/data/account_repository_impl.dart';
@@ -15,7 +16,10 @@ import 'package:woolet/features/category/data/category_repository_impl.dart';
 import 'package:woolet/features/category/data/datasource/category_local_data_source.dart';
 import 'package:woolet/features/transaction/models/transaction_draft.dart';
 import 'package:woolet/features/transaction/widgets/transaction_form_sheet.dart';
+import 'package:woolet/shared/icons/app_icons.dart';
+import 'package:woolet/shared/widgets/account_selector.dart';
 import 'package:woolet/shared/widgets/amount_field.dart';
+import 'package:woolet/shared/widgets/app_row_icon.dart';
 import 'package:woolet/shared/widgets/save_button.dart';
 
 void main() {
@@ -108,16 +112,16 @@ void main() {
         final loaded = accounts.stream.firstWhere(
           (state) => state.accounts.length == 3,
         );
-        for (final (name, currency) in [
-          ('Доллары', AccountCurrency.usd),
-          ('Копилка', AccountCurrency.kzt),
+        for (final (name, currency, type, color) in [
+          ('Доллары', AccountCurrency.usd, AccountType.card, 'rose'),
+          ('Копилка', AccountCurrency.kzt, AccountType.savings, 'green'),
         ]) {
           await repository.add((
             name: name,
-            type: AccountType.card,
+            type: type,
             currency: currency,
             balanceMinor: 25000,
-            colorKey: 'blue',
+            colorKey: color,
             note: '',
           ));
         }
@@ -134,8 +138,22 @@ void main() {
         r'$',
       );
 
+      void checkIcon(String name, String asset, AppPaletteColor color) {
+        final row = find.widgetWithText(AccountSelector, name).hitTestable();
+        final palette = color.palette(tester.element(row));
+        final icon = tester.widget<AppRowIcon>(
+          find.descendant(of: row, matching: find.byType(AppRowIcon)),
+        );
+        expect(icon.asset, asset);
+        expect(icon.foregroundColor, palette.ink);
+        expect(icon.backgroundColor, palette.surface);
+      }
+
+      checkIcon('Доллары', AppIcons.creditCard, AppPaletteColor.rose);
       await tester.tap(find.text('Перевод'));
       await tester.pumpAndSettle();
+      checkIcon('Доллары', AppIcons.creditCard, AppPaletteColor.rose);
+      checkIcon('Копилка', AppIcons.piggyBank, AppPaletteColor.green);
       final transferDestination = find.text('Копилка');
       await tester.tap(transferDestination);
       await tester.pumpAndSettle();

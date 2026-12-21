@@ -10,6 +10,7 @@ class AccountSelector extends StatelessWidget {
   const AccountSelector({
     required this.name,
     this.balance,
+    this.leading,
     required this.onPressed,
     this.showSurface = true,
     super.key,
@@ -17,6 +18,7 @@ class AccountSelector extends StatelessWidget {
 
   final String name;
   final String? balance;
+  final AppRowIcon? leading;
   final VoidCallback onPressed;
   final bool showSurface;
 
@@ -39,12 +41,14 @@ class AccountSelector extends StatelessWidget {
           ),
           child: Row(
             children: [
-              AppRowIcon(
-                asset: AppIcons.wallet,
-                foregroundColor: status?.info ?? colors.onSecondaryContainer,
-                backgroundColor:
-                    status?.infoBackground ?? colors.secondaryContainer,
-              ),
+              leading ??
+                  AppRowIcon(
+                    asset: AppIcons.wallet,
+                    foregroundColor:
+                        status?.info ?? colors.onSecondaryContainer,
+                    backgroundColor:
+                        status?.infoBackground ?? colors.secondaryContainer,
+                  ),
               const SizedBox(width: AppSpacings.space10),
               Expanded(
                 flex: 3,

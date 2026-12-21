@@ -6,6 +6,7 @@ import 'package:woolet/shared/constants/app_constants.dart';
 import 'package:woolet/shared/icons/app_icons.dart';
 import 'package:woolet/shared/widgets/account_selector.dart';
 import 'package:woolet/shared/widgets/app_circle_icon_button.dart';
+import 'package:woolet/shared/widgets/app_row_icon.dart';
 
 /// Displays one account, or a pair with a button to reverse the transfer.
 class TransactionAccounts extends StatelessWidget {
@@ -36,11 +37,33 @@ class TransactionAccounts extends StatelessWidget {
         : kThemeAnimationDuration;
     const curve = Curves.easeInOutCubic;
 
+    Widget accountRow(
+      Account? account,
+      String placeholder,
+      VoidCallback onPressed,
+    ) {
+      final palette = account?.paletteColor.palette(context);
+      return AccountSelector(
+        name: account?.name ?? placeholder,
+        balance: account?.formattedBalance,
+        leading: account == null
+            ? null
+            : AppRowIcon(
+                asset: account.type.iconAsset,
+                foregroundColor: palette?.ink,
+                backgroundColor: palette?.surface,
+              ),
+        onPressed: onPressed,
+        showSurface: false,
+      );
+    }
+
     Widget transferRow(
       Account? account, {
       required bool atTop,
       required VoidCallback onPressed,
     }) {
+      final label = atTop ? 'Счёт списания' : 'Счёт зачисления';
       return AnimatedAlign(
         alignment: atTop ? Alignment.topCenter : Alignment.bottomCenter,
         duration: duration,
@@ -50,14 +73,8 @@ class TransactionAccounts extends StatelessWidget {
         child: Semantics(
           container: true,
           sortKey: OrdinalSortKey(atTop ? 0 : 2),
-          label: atTop ? 'Счёт списания' : 'Счёт зачисления',
-          child: AccountSelector(
-            name:
-                account?.name ?? (atTop ? 'Счёт списания' : 'Счёт зачисления'),
-            balance: account?.formattedBalance,
-            onPressed: onPressed,
-            showSurface: false,
-          ),
+          label: label,
+          child: accountRow(account, label, onPressed),
         ),
       );
     }
@@ -72,11 +89,10 @@ class TransactionAccounts extends StatelessWidget {
         duration: duration,
         sizeCurve: curve,
         alignment: Alignment.topCenter,
-        firstChild: AccountSelector(
-          name: primaryAccount?.name ?? 'Выбрать счёт',
-          balance: primaryAccount?.formattedBalance,
-          onPressed: onPrimaryPressed,
-          showSurface: false,
+        firstChild: accountRow(
+          primaryAccount,
+          'Выбрать счёт',
+          onPrimaryPressed,
         ),
         secondChild: Stack(
           children: [
