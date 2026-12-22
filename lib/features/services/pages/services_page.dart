@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:woolet/app/theme/app_colors.dart';
 import 'package:woolet/features/category/widgets/categories_sheet.dart';
+import 'package:woolet/features/services/widgets/theme_sheet.dart';
 import 'package:woolet/shared/constants/app_constants.dart';
 import 'package:woolet/shared/icons/app_icons.dart';
 import 'package:woolet/shared/widgets/app_category_card.dart';
@@ -75,6 +76,7 @@ class ServicesPage extends StatelessWidget {
         AppIcons.palette,
         tint: colors.onTertiaryContainer,
         background: colors.tertiaryContainer,
+        onTap: () => showThemeSheet(context),
       ),
       card(
         'Уведомления',

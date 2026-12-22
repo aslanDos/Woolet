@@ -42,6 +42,10 @@ abstract final class AppIcons {
   static const chartNoAxesColumnIncreasing =
       '$_lucide/chart-no-axes-column-increasing.svg';
   static const flag = '$_lucide/flag.svg';
+  static const smartphone = '$_lucide/smartphone.svg';
+  static const sun = '$_lucide/sun.svg';
+  static const moon = '$_lucide/moon.svg';
+  static const check = '$_lucide/check.svg';
   static const palette = '$_lucide/palette.svg';
   static const refreshCw = '$_lucide/refresh-cw.svg';
   static const database = '$_lucide/database.svg';

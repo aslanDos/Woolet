@@ -21,8 +21,8 @@ Future<T?> showAppFormSheet<T>({
 class AppFormSheet extends StatelessWidget {
   const AppFormSheet({
     required this.title,
-    required this.preferredHeight,
     required this.body,
+    this.preferredHeight,
     this.headerAction,
     this.bodyHeader,
     this.scrollController,
@@ -31,7 +31,9 @@ class AppFormSheet extends StatelessWidget {
   });
 
   final String title;
-  final double preferredHeight;
+
+  /// Omit to fit the sheet to its content up to the available height.
+  final double? preferredHeight;
   final Widget body;
   final Widget? headerAction;
   final Widget? bodyHeader;
@@ -45,7 +47,7 @@ class AppFormSheet extends StatelessWidget {
     final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
 
     return SizedBox(
-      height: preferredHeight + keyboardInset,
+      height: preferredHeight == null ? null : preferredHeight! + keyboardInset,
       child: Padding(
         padding: EdgeInsets.only(bottom: keyboardInset),
         child: SafeArea(
@@ -59,6 +61,7 @@ class AppFormSheet extends StatelessWidget {
               horizontal: AppSpacings.space16,
             ),
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SizedBox(
@@ -112,13 +115,16 @@ class AppFormSheet extends StatelessWidget {
                     padding: const EdgeInsets.only(top: AppSpacings.space8),
                     child: header,
                   ),
-                Expanded(
+                Flexible(
+                  fit: preferredHeight == null ? FlexFit.loose : FlexFit.tight,
                   child: LayoutBuilder(
                     builder: (context, constraints) => SingleChildScrollView(
                       controller: scrollController,
                       child: ConstrainedBox(
                         constraints: BoxConstraints(
-                          minHeight: constraints.maxHeight,
+                          minHeight: preferredHeight == null
+                              ? 0
+                              : constraints.maxHeight,
                         ),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
