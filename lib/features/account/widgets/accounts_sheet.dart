@@ -5,7 +5,6 @@ import 'package:woolet/features/account/domain/account.dart';
 import 'package:woolet/features/account/widgets/account_card.dart';
 import 'package:woolet/features/account/widgets/account_form_sheet.dart';
 import 'package:woolet/shared/constants/app_constants.dart';
-import 'package:woolet/shared/icons/app_icons.dart';
 import 'package:woolet/shared/widgets/app_circle_icon_button.dart';
 import 'package:woolet/shared/widgets/app_empty_state.dart';
 import 'package:woolet/shared/widgets/app_form_sheet.dart';
@@ -43,11 +42,9 @@ class AccountsSheet extends StatelessWidget {
       title: 'Счета',
       preferredHeight: 580,
       headerAction: state.status == AccountsStatus.ready
-          ? AppCircleIconButton(
-              iconAsset: AppIcons.plus,
+          ? AppCircleIconButton.add(
+              colors: Theme.of(context).colorScheme,
               tooltip: 'Добавить счёт',
-              iconColor: Theme.of(context).colorScheme.tertiary,
-              buttonSize: AppSizes.size48,
               onPressed: () => showAccountFormSheet(context),
             )
           : null,

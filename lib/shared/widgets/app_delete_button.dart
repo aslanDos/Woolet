@@ -42,9 +42,10 @@ class AppDeleteButton extends StatelessWidget {
     return AppCircleIconButton(
       iconAsset: AppIcons.trash,
       tooltip: tooltip,
-      buttonSize: AppSizes.size48,
+      buttonSize: AppSizes.size36,
+      iconSize: AppSizes.size18,
       backgroundColor: colors.error,
-      iconColor: colors.surface,
+      iconColor: colors.onError,
       onPressed: onDelete == null ? null : () => _confirm(context),
     );
   }

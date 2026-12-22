@@ -169,7 +169,7 @@ class _AccountFormSheetState extends State<AccountFormSheet> {
                     AppPickerOption.color(
                       value: color,
                       label: color.label,
-                      palette: color.palette(context),
+                      color: color.palette(context).ink,
                     ),
                 ],
                 selected: _color,

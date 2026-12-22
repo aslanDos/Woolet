@@ -86,11 +86,9 @@ class _CategoriesSheetState extends State<CategoriesSheet> {
       preferredHeight: 720,
       scrollController: _scrollController,
       headerAction: ready
-          ? AppCircleIconButton(
-              iconAsset: AppIcons.plus,
+          ? AppCircleIconButton.add(
+              colors: theme.colorScheme,
               tooltip: 'Добавить категорию',
-              iconColor: theme.colorScheme.tertiary,
-              buttonSize: AppSizes.size48,
               onPressed: _addCategory,
             )
           : null,

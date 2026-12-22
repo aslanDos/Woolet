@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:woolet/shared/constants/app_sizes.dart';
+import 'package:woolet/shared/icons/app_icons.dart';
 
 /// Displays a circular action with an accessible tap target.
 class AppCircleIconButton extends StatelessWidget {
@@ -15,6 +16,22 @@ class AppCircleIconButton extends StatelessWidget {
     this.backgroundColor,
     super.key,
   });
+
+  AppCircleIconButton.add({
+    required ColorScheme colors,
+    required String tooltip,
+    required VoidCallback onPressed,
+    Key? key,
+  }) : this(
+         key: key,
+         iconAsset: AppIcons.plus,
+         tooltip: tooltip,
+         onPressed: onPressed,
+         buttonSize: AppSizes.size36,
+         iconSize: AppSizes.size18,
+         backgroundColor: colors.primary,
+         iconColor: colors.onPrimary,
+       );
 
   final String iconAsset;
   final String tooltip;

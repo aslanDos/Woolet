@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:woolet/app/database/app_database.dart';
+import 'package:woolet/app/theme/app_palette.dart';
 import 'package:woolet/app/theme/app_theme.dart';
 import 'package:woolet/features/account/cubit/accounts_cubit.dart';
 import 'package:woolet/features/account/data/account_repository_impl.dart';
@@ -55,6 +56,12 @@ void main() {
       await tester.tap(find.text('Кошелёк'));
       await tester.pumpAndSettle();
       expect(find.text('Редактировать счёт'), findsOneWidget);
+      final swatch = find.descendant(
+        of: find.bySemanticsLabel(AppPaletteColor.rose.label),
+        matching: find.byType(Material),
+      );
+      final palette = AppPaletteColor.rose.palette(tester.element(swatch));
+      expect(tester.widget<Material>(swatch).color, palette.ink);
       expect(find.text('USD'), findsOneWidget);
       expect(find.text('В поездку'), findsOneWidget);
       expect(

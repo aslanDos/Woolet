@@ -85,8 +85,8 @@ class AppFormSheet extends StatelessWidget {
                       onPressed: () => Navigator.of(context).pop(),
                       icon: SvgPicture.asset(
                         AppIcons.close,
-                        width: AppSizes.size24,
-                        height: AppSizes.size24,
+                        width: AppSizes.size18,
+                        height: AppSizes.size18,
                         colorFilter: ColorFilter.mode(
                           colors.onSurface,
                           BlendMode.srcIn,

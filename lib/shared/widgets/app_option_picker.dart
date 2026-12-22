@@ -17,14 +17,14 @@ class AppPickerOption<T> {
   const AppPickerOption.color({
     required this.value,
     required this.label,
-    required ({Color ink, Color surface}) palette,
+    required Color color,
   }) : iconAsset = null,
-       swatch = palette;
+       swatch = color;
 
   final T value;
   final String label;
   final String? iconAsset;
-  final ({Color ink, Color surface})? swatch;
+  final Color? swatch;
 }
 
 /// Updates the selection as options pass through the center of the carousel.
@@ -199,7 +199,7 @@ class _OptionTile extends StatelessWidget {
 
   final String label;
   final String? iconAsset;
-  final ({Color ink, Color surface})? swatch;
+  final Color? swatch;
   final bool selected;
   final Duration duration;
   final VoidCallback onTap;
@@ -244,7 +244,7 @@ class _OptionTile extends StatelessWidget {
                 child: Material(
                   animationDuration: duration,
                   color:
-                      swatch?.surface ??
+                      swatch ??
                       (selected
                           ? colors.secondaryContainer
                           : colors.surfaceContainer),

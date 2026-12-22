@@ -1,10 +1,16 @@
 final _amountPattern = RegExp(r'^-?\d{1,12}(?:[,.]\d{1,2})?$');
 
-/// Formats minor units for editing without grouping or currency symbols.
+final _thousands = RegExp(r'\d(?=(?:\d{3})+(?!\d))');
+
+/// Groups unspaced digits without changing the sign or partial decimal input.
+String groupAmountDigits(String input) =>
+    input.replaceAllMapped(_thousands, (match) => '${match[0]} ');
+
+/// Formats minor units for editing without a currency symbol.
 String formatAmountInput(int amountMinor) {
   final absolute = amountMinor.abs();
   final sign = amountMinor < 0 ? '-' : '';
-  final whole = absolute ~/ 100;
+  final whole = groupAmountDigits((absolute ~/ 100).toString());
   final fraction = absolute % 100;
   if (fraction == 0) return '$sign$whole';
   return '$sign$whole,${fraction.toString().padLeft(2, '0')}';
