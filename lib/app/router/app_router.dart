@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:woolet/app/navigation/app_section.dart';
 import 'package:woolet/app/navigation/app_shell.dart';
+import 'package:woolet/app/router/app_page.dart';
 import 'package:woolet/app/router/app_routes.dart';
 import 'package:woolet/features/account/pages/accounts_page.dart';
 import 'package:woolet/features/analytics/pages/analytics_page.dart';
@@ -18,15 +19,22 @@ final GoRouter appRouter = GoRouter(
       name: 'splash',
       builder: (context, state) => const SplashPage(),
     ),
-    GoRoute(path: AppRoutes.budgets, builder: (_, _) => const BudgetsPage()),
+    GoRoute(
+      path: AppRoutes.budgets,
+      pageBuilder: (_, state) => appPage(state, const BudgetsPage()),
+    ),
     GoRoute(
       path: AppRoutes.budgetDetail,
-      builder: (_, state) =>
-          BudgetDetailPage(id: int.tryParse(state.pathParameters['id']!) ?? -1),
+      pageBuilder: (_, state) => appPage(
+        state,
+        BudgetDetailPage(id: int.tryParse(state.pathParameters['id']!) ?? -1),
+      ),
     ),
-    StatefulShellRoute.indexedStack(
-      builder: (context, state, navigationShell) =>
-          AppShell(navigationShell: navigationShell),
+    StatefulShellRoute(
+      navigatorContainerBuilder: (context, shell, children) =>
+          AppTabStack(index: shell.currentIndex, children: children),
+      pageBuilder: (context, state, navigationShell) =>
+          appPage(state, AppShell(navigationShell: navigationShell)),
       branches: [
         for (final section in AppSection.values)
           StatefulShellBranch(

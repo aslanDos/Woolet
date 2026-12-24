@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:woolet/app/theme/app_color_scheme.dart';
 import 'package:woolet/app/theme/app_colors.dart';
+import 'package:woolet/app/theme/app_page_transitions.dart';
 import 'package:woolet/app/theme/app_text_theme.dart';
 
 abstract final class AppTheme {
@@ -24,6 +25,12 @@ abstract final class AppTheme {
     final isDark = colors.brightness == Brightness.dark;
     final base = ThemeData(
       useMaterial3: true,
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: AppPageTransitions(),
+          TargetPlatform.iOS: AppPageTransitions(),
+        },
+      ),
       colorScheme: colors,
       fontFamily: AppTextTheme.fontFamily,
       splashFactory: NoSplash.splashFactory,
