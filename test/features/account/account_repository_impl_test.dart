@@ -88,6 +88,8 @@ void main() {
               sortOrder: 0,
             ),
           );
+      await version1.customStatement('DROP TABLE budget_categories');
+      await version1.customStatement('DROP TABLE budgets');
       await version1.customStatement('DROP TABLE transactions');
       await version1.customStatement('DROP TABLE accounts');
       await version1.customStatement('PRAGMA user_version = 1');

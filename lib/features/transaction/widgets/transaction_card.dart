@@ -24,7 +24,7 @@ class TransactionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
 
-    return AppCategoryCard(
+    return AppCategoryCard.row(
       onTap: onTap,
       iconAsset: iconAsset,
       child: LayoutBuilder(

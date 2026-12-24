@@ -6,6 +6,7 @@ import 'package:woolet/features/account/widgets/account_card.dart';
 import 'package:woolet/features/account/widgets/account_form_sheet.dart';
 import 'package:woolet/shared/constants/app_constants.dart';
 import 'package:woolet/shared/icons/app_icons.dart';
+import 'package:woolet/shared/widgets/app_grouped_section.dart';
 import 'package:woolet/shared/widgets/app_action_button.dart';
 import 'package:woolet/shared/widgets/app_balance_card.dart';
 import 'package:woolet/shared/widgets/app_empty_state.dart';
@@ -78,18 +79,20 @@ class AccountsPage extends StatelessWidget {
                       AppSpacings.space16,
                       AppSpacings.space24,
                     ),
-                    sliver: SliverList.separated(
+                    sliver: SliverList.builder(
                       itemCount: accounts.length,
                       itemBuilder: (_, index) {
                         final account = accounts[index];
-                        return AccountCard(
-                          account: account,
-                          onTap: () =>
-                              showAccountFormSheet(context, account: account),
+                        return AppGroupedItem(
+                          index: index,
+                          count: accounts.length,
+                          child: AccountCard(
+                            account: account,
+                            onTap: () =>
+                                showAccountFormSheet(context, account: account),
+                          ),
                         );
                       },
-                      separatorBuilder: (_, _) =>
-                          const SizedBox(height: AppSpacings.space12),
                     ),
                   ),
               ],

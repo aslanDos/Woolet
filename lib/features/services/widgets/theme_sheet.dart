@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:woolet/app/theme/app_theme_cubit.dart';
 import 'package:woolet/shared/constants/app_constants.dart';
 import 'package:woolet/shared/icons/app_icons.dart';
+import 'package:woolet/shared/widgets/app_grouped_section.dart';
 import 'package:woolet/shared/widgets/app_category_card.dart';
 import 'package:woolet/shared/widgets/app_form_sheet.dart';
 
@@ -27,7 +28,7 @@ class _ThemeSheet extends StatelessWidget {
         selected: selected,
         inMutuallyExclusiveGroup: true,
         button: true,
-        child: AppCategoryCard(
+        child: AppCategoryCard.row(
           iconAsset: icon,
           iconColor: selected ? colors.tertiary : colors.onSurfaceVariant,
           iconBackgroundColor: selected
@@ -59,9 +60,7 @@ class _ThemeSheet extends StatelessWidget {
 
     return AppFormSheet(
       title: 'Тема',
-      body: Column(
-        mainAxisSize: MainAxisSize.min,
-        spacing: AppSpacings.space12,
+      body: AppGroupedSection(
         children: [
           option(ThemeMode.system, 'Системная', AppIcons.smartphone),
           option(ThemeMode.light, 'Светлая', AppIcons.sun),

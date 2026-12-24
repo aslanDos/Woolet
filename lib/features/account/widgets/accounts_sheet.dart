@@ -4,7 +4,7 @@ import 'package:woolet/features/account/cubit/accounts_cubit.dart';
 import 'package:woolet/features/account/domain/account.dart';
 import 'package:woolet/features/account/widgets/account_card.dart';
 import 'package:woolet/features/account/widgets/account_form_sheet.dart';
-import 'package:woolet/shared/constants/app_constants.dart';
+import 'package:woolet/shared/widgets/app_grouped_section.dart';
 import 'package:woolet/shared/widgets/app_circle_icon_button.dart';
 import 'package:woolet/shared/widgets/app_empty_state.dart';
 import 'package:woolet/shared/widgets/app_form_sheet.dart';
@@ -65,8 +65,7 @@ class AccountsSheet extends StatelessWidget {
                       ? 'У вас пока нет счетов. Добавьте счёт для операции.'
                       : 'Добавьте ещё один счёт для перевода.',
                 )
-              : Column(
-                  spacing: AppSpacings.space12,
+              : AppGroupedSection(
                   children: [
                     for (final account in accounts)
                       Semantics(

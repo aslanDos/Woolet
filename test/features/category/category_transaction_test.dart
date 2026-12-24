@@ -9,13 +9,16 @@ import 'package:woolet/features/account/cubit/accounts_cubit.dart';
 import 'package:woolet/features/account/data/account_repository_impl.dart';
 import 'package:woolet/features/account/data/datasource/account_local_data_source.dart';
 import 'package:woolet/features/account/domain/account.dart';
+import 'package:woolet/features/budget/cubit/budgets_cubit.dart';
+import 'package:woolet/features/budget/data/budget_repository_impl.dart';
+import 'package:woolet/features/budget/data/datasource/budget_local_data_source.dart';
+import 'package:woolet/features/category/cubit/categories_cubit.dart';
 import 'package:woolet/features/category/data/category_repository_impl.dart';
 import 'package:woolet/features/category/data/datasource/category_local_data_source.dart';
-import 'package:woolet/features/category/cubit/categories_cubit.dart';
+import 'package:woolet/features/home/pages/home_page.dart';
 import 'package:woolet/features/transaction/cubit/transactions_cubit.dart';
 import 'package:woolet/features/transaction/data/datasource/transaction_local_data_source.dart';
 import 'package:woolet/features/transaction/data/transaction_repository_impl.dart';
-import 'package:woolet/features/home/pages/home_page.dart';
 import 'package:woolet/shared/widgets/amount_field.dart';
 
 void main() {
@@ -35,10 +38,17 @@ void main() {
       final accountRepository = AccountRepositoryImpl(
         AccountLocalDataSource(database.accountDao, preferences),
       );
+      late BudgetsCubit budgets;
       late TransactionsCubit transactions;
       late CategoriesCubit categories;
       late AccountsCubit accounts;
       await tester.runAsync(() async {
+        budgets = BudgetsCubit(
+          BudgetRepositoryImpl(BudgetLocalDataSource(database.budgetDao)),
+        );
+        await budgets.stream.firstWhere(
+          (state) => state.status == BudgetsStatus.ready,
+        );
         transactions = TransactionsCubit(
           TransactionRepositoryImpl(
             TransactionLocalDataSource(database.transactionDao),
@@ -64,6 +74,7 @@ void main() {
           (state) => state.status == CategoriesStatus.ready,
         );
       });
+      addTearDown(budgets.close);
       addTearDown(categories.close);
       addTearDown(accounts.close);
       addTearDown(transactions.close);
@@ -71,6 +82,7 @@ void main() {
       await tester.pumpWidget(
         MultiBlocProvider(
           providers: [
+            BlocProvider.value(value: budgets),
             BlocProvider.value(value: accounts),
             BlocProvider.value(value: categories),
             BlocProvider.value(value: transactions),

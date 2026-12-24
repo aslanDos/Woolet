@@ -6,6 +6,10 @@ import 'package:woolet/features/account/cubit/accounts_cubit.dart';
 import 'package:woolet/features/account/data/account_repository_impl.dart';
 import 'package:woolet/features/account/data/datasource/account_local_data_source.dart';
 import 'package:woolet/features/account/domain/account_repository.dart';
+import 'package:woolet/features/budget/cubit/budgets_cubit.dart';
+import 'package:woolet/features/budget/data/budget_repository_impl.dart';
+import 'package:woolet/features/budget/data/datasource/budget_local_data_source.dart';
+import 'package:woolet/features/budget/domain/budget_repository.dart';
 import 'package:woolet/features/category/cubit/categories_cubit.dart';
 import 'package:woolet/features/category/data/category_repository_impl.dart';
 import 'package:woolet/features/category/data/datasource/category_local_data_source.dart';
@@ -35,6 +39,11 @@ Future<void> dependencyInjection() async {
         ),
       ),
     )
+    ..registerLazySingleton<BudgetRepository>(
+      () => BudgetRepositoryImpl(
+        BudgetLocalDataSource(getIt<AppDatabase>().budgetDao),
+      ),
+    )
     ..registerLazySingleton<TransactionRepository>(
       () => TransactionRepositoryImpl(
         TransactionLocalDataSource(getIt<AppDatabase>().transactionDao),
@@ -56,6 +65,9 @@ Future<void> dependencyInjection() async {
     )
     ..registerFactory<AccountsCubit>(
       () => AccountsCubit(getIt<AccountRepository>()),
+    )
+    ..registerFactory<BudgetsCubit>(
+      () => BudgetsCubit(getIt<BudgetRepository>()),
     )
     ..registerFactory<TransactionsCubit>(
       () => TransactionsCubit(getIt<TransactionRepository>()),

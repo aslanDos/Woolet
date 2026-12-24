@@ -1,94 +1,87 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:woolet/app/router/app_routes.dart';
 import 'package:woolet/app/theme/app_text_theme.dart';
+import 'package:woolet/features/account/domain/account.dart';
+import 'package:woolet/features/account/presentation/account_style.dart';
+import 'package:woolet/features/budget/domain/budget.dart';
+import 'package:woolet/features/budget/widgets/budget_content.dart';
+import 'package:woolet/features/category/presentation/category_style.dart';
 import 'package:woolet/shared/constants/app_constants.dart';
+import 'package:woolet/shared/icons/app_icons.dart';
 import 'package:woolet/shared/widgets/app_category_card.dart';
 
-/// Shows how much of a category budget has been used.
 class BudgetCard extends StatelessWidget {
   const BudgetCard({
-    required this.title,
-    required this.iconAsset,
-    required this.spent,
-    required this.limit,
+    required this.budget,
+    required this.data,
+    this.usage,
     super.key,
   });
 
-  static final _amountFormat = NumberFormat.decimalPattern('ru');
-
-  final String title;
-  final String iconAsset;
-  final int spent;
-  final int limit;
+  final Budget budget;
+  final BudgetData data;
+  final BudgetUsage? usage;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final text = theme.textTheme;
-    final fraction = limit > 0 ? spent / limit : 0.0;
+    final details = budget.details;
+    final spent = (usage ?? budget.usage(data.transactions)).spentMinor;
+    final fraction = spent / details.limitMinor;
+    final over = spent > details.limitMinor;
+    final category = data.categories[details.categoryIds.first];
+    final palette = category?.paletteColor.palette(context);
+    final format = AccountCurrency.kzt.formatBalance;
+    final percent = (fraction * 100).round();
+    final isPreview = usage == null;
+    String period() {
+      final date = DateFormat('dd.MM.yy');
+      return '${date.format(details.start)} – ${date.format(details.end)}';
+    }
 
     return AppCategoryCard(
-      iconAsset: iconAsset,
-      child: Row(
+      onTap: isPreview ? () => context.push(AppRoutes.budget(budget.id)) : null,
+      iconAsset: category?.iconAsset ?? AppIcons.goal,
+      iconColor: palette?.ink,
+      iconBackgroundColor: palette?.surface,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: .start,
-                  mainAxisAlignment: .spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: .start,
-                        children: [
-                          Text(title, style: text.titleSmall),
-                          Text(
-                            '${_amountFormat.format(spent)} ₸ из ${_amountFormat.format(limit)} ₸',
-                            style: text.caption,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacings.space8),
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: colors.secondaryContainer,
-                        borderRadius: BorderRadius.circular(
-                          AppRadiuses.radius11,
-                        ),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacings.space8,
-                          vertical: AppSpacings.space4,
-                        ),
-                        child: Text(
-                          '${(fraction * 100).round()}%',
-                          style: text.labelSmall!.copyWith(
-                            color: colors.onSecondaryContainer,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacings.space6),
-                ExcludeSemantics(
-                  child: LinearProgressIndicator(
-                    value: fraction.clamp(0.0, 1.0),
-                    minHeight: AppSizes.size8,
-                    borderRadius: BorderRadius.circular(AppRadiuses.full),
-                    trackGap: 0,
-                    stopIndicatorRadius: 0,
-                  ),
-                ),
-              ],
+          Text(details.name, style: text.titleSmall),
+          if (isPreview)
+            Text(
+              period(),
+              style: text.caption.copyWith(color: colors.onSurfaceVariant),
             ),
+          const SizedBox(height: AppSpacings.space8),
+          Wrap(
+            spacing: AppSpacings.space8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                '${format(spent)} из ${format(details.limitMinor)}',
+                style: text.amountSmall,
+              ),
+              Text(
+                '${NumberFormat.decimalPattern("ru").format(percent)}%',
+                style: text.labelMedium?.copyWith(
+                  color: over ? colors.error : colors.primary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacings.space6),
+          LinearProgressIndicator(
+            value: fraction.clamp(0.0, 1.0),
+            color: over ? colors.error : colors.primary,
+            minHeight: AppSizes.size8,
+            borderRadius: BorderRadius.circular(AppRadiuses.full),
+            trackGap: 0,
+            stopIndicatorRadius: 0,
           ),
         ],
       ),

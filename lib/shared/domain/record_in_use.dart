@@ -1,4 +1,5 @@
-/// Deletion would leave an existing transaction without a required reference.
+/// Deletion would leave an existing record without a required reference.
 class RecordInUse implements Exception {
-  const RecordInUse();
+  const RecordInUse({this.byBudget = false});
+  final bool byBudget;
 }

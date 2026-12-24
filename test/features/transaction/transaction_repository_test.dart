@@ -122,6 +122,8 @@ void main() {
   test(
     'version 2 upgrade preserves balances and edits survive reopening',
     () async {
+      await database.customStatement('DROP TABLE budget_categories');
+      await database.customStatement('DROP TABLE budgets');
       await database.customStatement('DROP TABLE transactions');
       await database.customStatement('PRAGMA user_version = 2');
       await database.close();

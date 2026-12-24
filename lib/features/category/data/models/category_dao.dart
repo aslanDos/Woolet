@@ -98,8 +98,19 @@ class CategoryDao extends DatabaseAccessor<AppDatabase>
   Future<void> deleteCategory(String id) async {
     final linked = select(attachedDatabase.transactions)
       ..where((row) => row.categoryId.equals(id));
+    final budgetLinks = select(attachedDatabase.budgetCategories)
+      ..where((row) => row.categoryId.equals(id));
     final query = delete(categories)
-      ..where((row) => row.id.equals(id) & notExistsQuery(linked));
-    if (await query.go() == 0) throw const RecordInUse();
+      ..where(
+        (row) =>
+            row.id.equals(id) &
+            notExistsQuery(linked) &
+            notExistsQuery(budgetLinks),
+      );
+    if (await query.go() == 0) {
+      throw RecordInUse(
+        byBudget: (await (budgetLinks..limit(1)).get()).isNotEmpty,
+      );
+    }
   }
 }

@@ -5,8 +5,14 @@ import 'package:woolet/shared/widgets/app_row_icon.dart';
 import 'package:woolet/shared/widgets/app_selection_row.dart';
 
 class DateSelector extends StatelessWidget {
-  const DateSelector({required this.date, required this.onPressed, super.key});
+  const DateSelector({
+    required this.date,
+    required this.onPressed,
+    this.compact = false,
+    super.key,
+  });
 
+  final bool compact;
   final DateTime date;
   final VoidCallback onPressed;
 
@@ -17,7 +23,8 @@ class DateSelector extends StatelessWidget {
 
     return AppSelectionRow(
       leading: const AppRowIcon(asset: AppIcons.calendarDays),
-      label: isToday ? 'Сегодня, $formattedDate' : formattedDate,
+      compact: compact,
+      label: !compact && isToday ? 'Сегодня, $formattedDate' : formattedDate,
       onPressed: onPressed,
     );
   }

@@ -98,8 +98,11 @@ focus, show a 1 dp `outlineVariant` border. Tapping outside clears focus.
 
 - Use [AppSegmentedControl](lib/shared/widgets/app_segmented_control.dart) for
   type selectors. It moves one sliding highlight as the selection changes.
-- Use [AppOptionPicker](lib/shared/widgets/app_option_picker.dart) for category
-  icons and color swatches. Tapping an option centres it. While scrolling,
+- Use [AppIconPicker](lib/shared/widgets/app_icon_picker.dart) for grouped
+  icon selection. Scroll groups horizontally in one surface with up to three
+  rows. Only the selected icon has a tinted background and outline.
+- Use [AppOptionPicker](lib/shared/widgets/app_option_picker.dart) for transaction
+  categories and color swatches. Tapping an option centres it. While scrolling,
   update the selection as each option passes through the centre. Enlarge the
   active tile and give one light haptic response per selection change.
   Animate the caption for icon options. Color swatches have no visual caption.

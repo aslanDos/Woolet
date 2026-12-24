@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:woolet/app/router/app_routes.dart';
 import 'package:woolet/app/theme/app_colors.dart';
 import 'package:woolet/features/category/widgets/categories_sheet.dart';
 import 'package:woolet/features/services/widgets/theme_sheet.dart';
@@ -62,6 +64,7 @@ class ServicesPage extends StatelessWidget {
         AppIcons.chartNoAxesColumnIncreasing,
         tint: status.success,
         background: status.successBackground,
+        onTap: () => context.push(AppRoutes.budgets),
       ),
       card(
         'Цели',

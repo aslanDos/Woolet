@@ -31,7 +31,7 @@ class CategoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return AppCategoryCard(
+    return AppCategoryCard.row(
       iconAsset: iconAsset,
       iconColor: iconColor,
       iconBackgroundColor: iconBackgroundColor,

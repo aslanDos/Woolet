@@ -68,7 +68,8 @@ class _DeleteDialog extends StatefulWidget {
 
 class _DeleteDialogState extends State<_DeleteDialog> {
   bool _deleting = false;
-  bool _linked = false;
+  RecordInUse? _reason;
+  bool get _linked => _reason != null;
   bool _failed = false;
 
   Future<void> _delete() async {
@@ -77,10 +78,10 @@ class _DeleteDialogState extends State<_DeleteDialog> {
     try {
       await widget.onDelete();
       if (mounted) Navigator.of(context).pop(true);
-    } on RecordInUse {
+    } on RecordInUse catch (reason) {
       if (!mounted) return;
       setState(() {
-        _linked = true;
+        _reason = reason;
         _deleting = false;
       });
     } catch (_) {
@@ -98,9 +99,17 @@ class _DeleteDialogState extends State<_DeleteDialog> {
       canPop: !_deleting,
       child: AlertDialog(
         scrollable: true,
-        title: Text(_linked ? 'Есть связанные операции' : widget.title),
+        title: Text(
+          _reason?.byBudget == true
+              ? 'Категория в бюджете'
+              : _linked
+              ? 'Есть связанные операции'
+              : widget.title,
+        ),
         content: Text(
-          _linked
+          _reason?.byBudget == true
+              ? 'Сначала уберите категорию из связанных бюджетов.'
+              : _linked
               ? 'Сначала измените или удалите связанные операции в истории.'
               : _failed
               ? 'Не удалось удалить. Попробуйте ещё раз.'

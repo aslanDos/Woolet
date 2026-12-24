@@ -6,8 +6,8 @@ import 'package:woolet/features/category/presentation/category_style.dart';
 import 'package:woolet/features/category/cubit/categories_cubit.dart';
 import 'package:woolet/features/category/widgets/category_card.dart';
 import 'package:woolet/features/category/widgets/category_form_sheet.dart';
-import 'package:woolet/shared/constants/app_constants.dart';
 import 'package:woolet/shared/icons/app_icons.dart';
+import 'package:woolet/shared/widgets/app_grouped_section.dart';
 import 'package:woolet/shared/widgets/app_circle_icon_button.dart';
 import 'package:woolet/shared/widgets/app_empty_state.dart';
 import 'package:woolet/shared/widgets/app_form_sheet.dart';
@@ -134,14 +134,12 @@ class _CategoriesSheetState extends State<CategoriesSheet> {
                   style: TextStyle(color: theme.colorScheme.error),
                 ),
               ),
-            for (final (index, category) in categories.indexed)
-              Padding(
-                key: ValueKey(category.id),
-                padding: EdgeInsets.only(
-                  top: index == 0 ? 0 : AppSpacings.space12,
-                ),
-                child: _buildCard(category, index, categories.length),
-              ),
+            AppGroupedSection(
+              children: [
+                for (final (index, category) in categories.indexed)
+                  _buildCard(category, index, categories.length),
+              ],
+            ),
           ],
         ),
       },
@@ -151,6 +149,7 @@ class _CategoriesSheetState extends State<CategoriesSheet> {
   Widget _buildCard(Category category, int index, int length) {
     final palette = category.paletteColor.palette(context);
     return CategoryCard(
+      key: ValueKey(category.id),
       title: category.name,
       iconAsset: category.iconAsset,
       iconColor: palette.ink,

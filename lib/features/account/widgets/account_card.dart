@@ -23,7 +23,7 @@ class AccountCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final palette = account.paletteColor.palette(context);
 
-    return AppCategoryCard(
+    return AppCategoryCard.row(
       onTap: onTap,
       onLongPress: onLongPress,
       iconAsset: account.type.iconAsset,

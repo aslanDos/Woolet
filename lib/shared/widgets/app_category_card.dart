@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:woolet/shared/constants/app_constants.dart';
 
-/// Provides a shared surface and category icon for cards.
+enum _Layout { card, row, stacked }
+
+/// Shares icon and content spacing across standalone cards and grouped rows.
 class AppCategoryCard extends StatelessWidget {
   const AppCategoryCard({
     required this.iconAsset,
@@ -12,7 +14,17 @@ class AppCategoryCard extends StatelessWidget {
     this.onTap,
     this.onLongPress,
     super.key,
-  }) : _stacked = false;
+  }) : _layout = _Layout.card;
+
+  const AppCategoryCard.row({
+    required this.iconAsset,
+    required this.child,
+    this.iconColor,
+    this.iconBackgroundColor,
+    this.onTap,
+    this.onLongPress,
+    super.key,
+  }) : _layout = _Layout.row;
 
   const AppCategoryCard.stacked({
     required this.iconAsset,
@@ -22,7 +34,7 @@ class AppCategoryCard extends StatelessWidget {
     this.onTap,
     this.onLongPress,
     super.key,
-  }) : _stacked = true;
+  }) : _layout = _Layout.stacked;
 
   final String iconAsset;
   final Widget child;
@@ -30,7 +42,10 @@ class AppCategoryCard extends StatelessWidget {
   final Color? iconBackgroundColor;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
-  final bool _stacked;
+  final _Layout _layout;
+
+  static const labelIndent =
+      AppSpacings.space16 + AppSizes.size40 + AppSpacings.space12;
 
   @override
   Widget build(BuildContext context) {
@@ -55,18 +70,12 @@ class AppCategoryCard extends StatelessWidget {
       ),
     );
 
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(
-        _stacked ? AppRadiuses.radius24 : AppRadiuses.radius16,
-      ),
-      side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.5)),
-    );
     final content = Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacings.space16,
         vertical: AppSpacings.space12,
       ),
-      child: _stacked
+      child: _layout == _Layout.stacked
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -84,12 +93,26 @@ class AppCategoryCard extends StatelessWidget {
             ),
     );
 
-    if (onTap != null || onLongPress != null) {
+    final interactive = onTap != null || onLongPress != null;
+    final row = interactive
+        ? InkWell(onTap: onTap, onLongPress: onLongPress, child: content)
+        : content;
+    if (_layout == _Layout.row) return row;
+
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(
+        _layout == _Layout.stacked
+            ? AppRadiuses.radius24
+            : AppRadiuses.radius16,
+      ),
+      side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.5)),
+    );
+    if (interactive) {
       return Material(
         color: colors.surface,
         shape: shape,
         clipBehavior: Clip.antiAlias,
-        child: InkWell(onTap: onTap, onLongPress: onLongPress, child: content),
+        child: row,
       );
     }
     return DecoratedBox(

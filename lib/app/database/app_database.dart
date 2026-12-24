@@ -4,6 +4,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:woolet/features/account/data/models/account_dao.dart';
 import 'package:woolet/features/account/data/models/accounts_table.dart';
 import 'package:woolet/features/account/domain/account.dart';
+import 'package:woolet/features/budget/data/models/budget_dao.dart';
+import 'package:woolet/features/budget/data/models/budgets_table.dart';
 import 'package:woolet/features/category/data/models/categories_table.dart';
 import 'package:woolet/features/category/data/models/category_dao.dart';
 import 'package:woolet/features/category/domain/category.dart';
@@ -21,8 +23,15 @@ class CompletedDataMigrations extends Table {
 }
 
 @DriftDatabase(
-  tables: [Categories, CompletedDataMigrations, Accounts, Transactions],
-  daos: [CategoryDao, AccountDao, TransactionDao],
+  tables: [
+    Categories,
+    CompletedDataMigrations,
+    Accounts,
+    Transactions,
+    Budgets,
+    BudgetCategories,
+  ],
+  daos: [CategoryDao, AccountDao, TransactionDao, BudgetDao],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
@@ -37,13 +46,17 @@ class AppDatabase extends _$AppDatabase {
       );
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onUpgrade: (migrator, from, to) async {
       if (from < 2) await migrator.createTable(accounts);
       if (from < 3) await migrator.createTable(transactions);
+      if (from < 4) {
+        await migrator.createTable(budgets);
+        await migrator.createTable(budgetCategories);
+      }
     },
   );
 }

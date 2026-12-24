@@ -7,6 +7,7 @@ import 'package:woolet/features/category/cubit/categories_cubit.dart';
 import 'package:woolet/shared/constants/app_constants.dart';
 import 'package:woolet/shared/widgets/app_delete_button.dart';
 import 'package:woolet/shared/widgets/app_form_sheet.dart';
+import 'package:woolet/shared/widgets/app_icon_picker.dart';
 import 'package:woolet/shared/widgets/app_option_picker.dart';
 import 'package:woolet/shared/widgets/app_row_icon.dart';
 import 'package:woolet/shared/widgets/app_text_field.dart';
@@ -117,7 +118,7 @@ class _CategoryFormSheetState extends State<CategoryFormSheet> {
               message: 'Категория «${widget.category!.name}» будет удалена.',
               onDelete: _saving ? null : widget.onDelete,
             ),
-      preferredHeight: 480,
+      preferredHeight: 560,
       body: AbsorbPointer(
         absorbing: _saving,
         child: Form(
@@ -138,15 +139,8 @@ class _CategoryFormSheetState extends State<CategoryFormSheet> {
                 ),
               ),
               const SizedBox(height: AppSpacings.space8),
-              AppOptionPicker(
-                options: [
-                  for (final icon in categoryIcons.entries)
-                    AppPickerOption.icon(
-                      value: icon.key,
-                      label: icon.value.label,
-                      asset: icon.value.asset,
-                    ),
-                ],
+              AppIconPicker(
+                groups: categoryIconGroups,
                 selected: _icon,
                 onChanged: (icon) => setState(() => _icon = icon),
               ),
