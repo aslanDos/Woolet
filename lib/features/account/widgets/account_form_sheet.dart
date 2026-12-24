@@ -4,6 +4,7 @@ import 'package:woolet/app/theme/app_palette.dart';
 import 'package:woolet/features/account/cubit/accounts_cubit.dart';
 import 'package:woolet/features/account/domain/account.dart';
 import 'package:woolet/features/account/presentation/account_style.dart';
+import 'package:woolet/features/currency/widgets/currencies_sheet.dart';
 import 'package:woolet/shared/constants/app_constants.dart';
 import 'package:woolet/shared/formatters/amount_parser.dart';
 import 'package:woolet/shared/icons/app_icons.dart';
@@ -48,7 +49,7 @@ class AccountFormSheet extends StatefulWidget {
 }
 
 class _AccountFormSheetState extends State<AccountFormSheet> {
-  AccountCurrency get _currency =>
+  late AccountCurrency _currency =
       widget.account?.currency ?? AccountCurrency.kzt;
 
   final _formKey = GlobalKey<FormState>();
@@ -79,6 +80,20 @@ class _AccountFormSheetState extends State<AccountFormSheet> {
     _balance.dispose();
     _note.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickCurrency() async {
+    FocusScope.of(context).unfocus();
+    final supported = {
+      for (final value in AccountCurrency.values) value.code: value,
+    };
+    final selected = await showCurrenciesSheet(
+      context,
+      selectedCode: _currency.code,
+      allowedCodes: supported.keys.toSet(),
+    );
+    if (!mounted || selected == null) return;
+    setState(() => _currency = supported[selected.code]!);
   }
 
   Future<void> _save() async {
@@ -179,6 +194,9 @@ class _AccountFormSheetState extends State<AccountFormSheet> {
               AppSelectionRow(
                 leading: AppRowIcon.symbol(symbol: _currency.symbol),
                 label: _currency.code,
+                onPressed: widget.account == null && !_saving
+                    ? _pickCurrency
+                    : null,
               ),
               const SizedBox(height: AppSpacings.space8),
               AppTextField(

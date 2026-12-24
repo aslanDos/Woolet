@@ -4,6 +4,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:woolet/app/router/app_routes.dart';
 import 'package:woolet/app/theme/app_colors.dart';
 import 'package:woolet/features/category/widgets/categories_sheet.dart';
+import 'package:woolet/features/currency/widgets/currencies_sheet.dart';
 import 'package:woolet/features/services/widgets/theme_sheet.dart';
 import 'package:woolet/shared/constants/app_constants.dart';
 import 'package:woolet/shared/icons/app_icons.dart';
@@ -53,10 +54,11 @@ class ServicesPage extends StatelessWidget {
       ),
       card(
         'Валюты',
-        'Добавляй и настраивай валюты',
+        'Смотри коды и символы валют',
         AppIcons.coins,
         tint: status.warning,
         background: status.warningBackground,
+        onTap: () => showCurrenciesSheet(context),
       ),
       card(
         'Бюджеты',

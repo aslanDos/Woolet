@@ -42,6 +42,7 @@ flutter:
   uses-material-design: true
 
   assets:
+    - assets/currency.json
     - assets/fonts/manrope/OFL.txt
     - assets/icons/lucide/
     - assets/mascots/

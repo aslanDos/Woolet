@@ -62,7 +62,7 @@ class AppSelectionRow extends StatelessWidget {
             const SizedBox(width: AppSpacings.space10),
             Expanded(child: Text(label)),
           ],
-          const AppTrailingChevron(),
+          if (onPressed != null) const AppTrailingChevron(),
         ],
       ),
     );

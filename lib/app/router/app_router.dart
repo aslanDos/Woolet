@@ -11,8 +11,7 @@ import 'package:woolet/features/home/pages/home_page.dart';
 import 'package:woolet/features/services/pages/services_page.dart';
 
 final GoRouter appRouter = GoRouter(
-  // Open the main shell while the authentication startup flow is pending.
-  initialLocation: AppRoutes.home,
+  initialLocation: AppRoutes.splash,
   routes: [
     GoRoute(
       path: AppRoutes.splash,

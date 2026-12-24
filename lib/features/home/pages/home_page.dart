@@ -51,110 +51,116 @@ class HomePage extends StatelessWidget {
             hasUnreadNotifications: true,
           ),
           Expanded(
-            child: ListView(
-              padding: const EdgeInsets.only(bottom: AppSpacings.space24),
+            child: Stack(
               children: [
-                const SizedBox(height: AppSpacings.space24),
-                AppBalanceCard(
-                  amount: totalAccountBalance(accounts),
-                  activeAccountsLabel: activeAccountsLabel(accounts.length),
-                  onAccountsPressed: navigationShell == null
-                      ? null
-                      : () =>
-                            navigationShell.goBranch(AppSection.accounts.index),
-                ),
-                const SizedBox(height: AppSpacings.space8),
-                HomeCashFlowSummary(transactions: state.transactions),
-                const SizedBox(height: AppSpacings.space8),
-                AppSectionHeader(
-                  title: 'Бюджеты',
-                  actionLabel: 'Все бюджеты',
-                  onActionPressed: () => context.push(AppRoutes.budgets),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacings.space16,
+                ListView(
+                  padding: const EdgeInsets.only(
+                    bottom:
+                        AppSpacings.space16 +
+                        AppSizes.size54 +
+                        AppSpacings.space8,
                   ),
-                  child: BudgetContent(
-                    builder: (context, data) {
-                      final active = data.budgets
-                          .where((item) => item.active(data.today))
-                          .firstOrNull;
-                      if (active == null) {
-                        return TextButton(
-                          onPressed: () => showBudgetFormSheet(context),
-                          child: const Text('Создать бюджет'),
-                        );
-                      }
-                      return BudgetCard(budget: active, data: data);
-                    },
-                  ),
-                ),
-                const SizedBox(height: AppSpacings.space8),
-                const AppSectionHeader(
-                  title: 'Последние операции',
-                  actionLabel: 'Все операции',
-                ),
-                if (state.status == TransactionsStatus.loading)
-                  const Center(child: CircularProgressIndicator())
-                else if (state.status == TransactionsStatus.failed)
-                  TextButton(
-                    onPressed: cubit.retry,
-                    child: const Text('Повторить загрузку операций'),
-                  )
-                else if (state.transactions.isEmpty)
-                  const AppEmptyState(message: 'У вас пока нет операций.'),
-                for (final (index, transaction) in state.transactions.indexed)
-                  Padding(
-                    key: ValueKey(transaction.id),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacings.space16,
+                  children: [
+                    const SizedBox(height: AppSpacings.space24),
+                    AppBalanceCard(
+                      amount: totalAccountBalance(accounts),
+                      activeAccountsLabel: activeAccountsLabel(accounts.length),
+                      onAccountsPressed: navigationShell == null
+                          ? null
+                          : () => navigationShell.goBranch(
+                              AppSection.accounts.index,
+                            ),
                     ),
-                    child: AppGroupedItem(
-                      index: index,
-                      count: state.transactions.length,
-                      child: TransactionCard(
-                        onTap: () => showTransactionFormSheet(
-                          context,
-                          transaction: transaction,
-                        ),
-                        title:
-                            transaction.details.type == TransactionType.transfer
-                            ? 'Перевод'
-                            : categories[transaction.details.categoryId]
-                                      ?.name ??
-                                  'Без категории',
-                        dateAndAccount: _transactionSubtitle(
-                          transaction.details,
-                          accountsById,
-                        ),
-                        amount: transaction.details.displayAmount,
-                        iconAsset:
-                            transaction.details.type == TransactionType.transfer
-                            ? AppIcons.arrowLeftRight
-                            : categories[transaction.details.categoryId]
-                                      ?.iconAsset ??
-                                  AppIcons.ellipsis,
+                    const SizedBox(height: AppSpacings.space8),
+                    HomeCashFlowSummary(transactions: state.transactions),
+                    const SizedBox(height: AppSpacings.space8),
+                    AppSectionHeader(
+                      title: 'Бюджеты',
+                      actionLabel: 'Все бюджеты',
+                      onActionPressed: () => context.push(AppRoutes.budgets),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacings.space16,
+                      ),
+                      child: BudgetContent(
+                        builder: (context, data) {
+                          final active = data.budgets
+                              .where((item) => item.active(data.today))
+                              .firstOrNull;
+                          if (active == null) {
+                            return TextButton(
+                              onPressed: () => showBudgetFormSheet(context),
+                              child: const Text('Создать бюджет'),
+                            );
+                          }
+                          return BudgetCard(budget: active, data: data);
+                        },
                       ),
                     ),
+                    const SizedBox(height: AppSpacings.space8),
+                    const AppSectionHeader(
+                      title: 'Последние операции',
+                      actionLabel: 'Все операции',
+                    ),
+                    if (state.status == TransactionsStatus.loading)
+                      const Center(child: CircularProgressIndicator())
+                    else if (state.status == TransactionsStatus.failed)
+                      TextButton(
+                        onPressed: cubit.retry,
+                        child: const Text('Повторить загрузку операций'),
+                      )
+                    else if (state.transactions.isEmpty)
+                      const AppEmptyState(message: 'У вас пока нет операций.'),
+                    for (final (index, transaction)
+                        in state.transactions.indexed)
+                      Padding(
+                        key: ValueKey(transaction.id),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacings.space16,
+                        ),
+                        child: AppGroupedItem(
+                          index: index,
+                          count: state.transactions.length,
+                          child: TransactionCard(
+                            onTap: () => showTransactionFormSheet(
+                              context,
+                              transaction: transaction,
+                            ),
+                            title:
+                                transaction.details.type ==
+                                    TransactionType.transfer
+                                ? 'Перевод'
+                                : categories[transaction.details.categoryId]
+                                          ?.name ??
+                                      'Без категории',
+                            dateAndAccount: _transactionSubtitle(
+                              transaction.details,
+                              accountsById,
+                            ),
+                            amount: transaction.details.displayAmount,
+                            iconAsset:
+                                transaction.details.type ==
+                                    TransactionType.transfer
+                                ? AppIcons.arrowLeftRight
+                                : categories[transaction.details.categoryId]
+                                          ?.iconAsset ??
+                                      AppIcons.ellipsis,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                PositionedDirectional(
+                  end: AppSpacings.space16,
+                  bottom: AppSpacings.space16,
+                  child: AppActionButton(
+                    onPressed: () => showTransactionFormSheet(context),
+                    iconAsset: AppIcons.plus,
+                    tooltip: 'Добавить операцию',
                   ),
+                ),
               ],
-            ),
-          ),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacings.space16,
-                AppSpacings.space8,
-                AppSpacings.space16,
-                AppSpacings.space16,
-              ),
-              child: AppActionButton(
-                onPressed: () => showTransactionFormSheet(context),
-                iconAsset: AppIcons.plus,
-                tooltip: 'Добавить операцию',
-              ),
             ),
           ),
         ],

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:woolet/app/database/app_database.dart';
@@ -14,6 +15,10 @@ import 'package:woolet/features/category/cubit/categories_cubit.dart';
 import 'package:woolet/features/category/data/category_repository_impl.dart';
 import 'package:woolet/features/category/data/datasource/category_local_data_source.dart';
 import 'package:woolet/features/category/domain/category_repository.dart';
+import 'package:woolet/features/currency/cubit/currencies_cubit.dart';
+import 'package:woolet/features/currency/data/currency_repository_impl.dart';
+import 'package:woolet/features/currency/data/datasource/currency_local_data_source.dart';
+import 'package:woolet/features/currency/domain/currency_repository.dart';
 import 'package:woolet/features/transaction/cubit/transactions_cubit.dart';
 import 'package:woolet/features/transaction/data/datasource/transaction_local_data_source.dart';
 import 'package:woolet/features/transaction/data/transaction_repository_impl.dart';
@@ -49,6 +54,9 @@ Future<void> dependencyInjection() async {
         TransactionLocalDataSource(getIt<AppDatabase>().transactionDao),
       ),
     )
+    ..registerLazySingleton<CurrencyRepository>(
+      () => CurrencyRepositoryImpl(CurrencyLocalDataSource(rootBundle)),
+    )
     ..registerLazySingleton<CategoryRepository>(
       () => CategoryRepositoryImpl(
         CategoryLocalDataSource(
@@ -71,6 +79,9 @@ Future<void> dependencyInjection() async {
     )
     ..registerFactory<TransactionsCubit>(
       () => TransactionsCubit(getIt<TransactionRepository>()),
+    )
+    ..registerFactory<CurrenciesCubit>(
+      () => CurrenciesCubit(getIt<CurrencyRepository>()),
     )
     ..registerFactory<CategoriesCubit>(
       () => CategoriesCubit(getIt<CategoryRepository>()),

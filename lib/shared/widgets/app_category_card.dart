@@ -7,36 +7,41 @@ enum _Layout { card, row, stacked }
 /// Shares icon and content spacing across standalone cards and grouped rows.
 class AppCategoryCard extends StatelessWidget {
   const AppCategoryCard({
-    required this.iconAsset,
+    required String this.iconAsset,
     required this.child,
     this.iconColor,
     this.iconBackgroundColor,
     this.onTap,
     this.onLongPress,
     super.key,
-  }) : _layout = _Layout.card;
+  }) : symbol = null,
+       _layout = _Layout.card;
 
   const AppCategoryCard.row({
-    required this.iconAsset,
+    this.iconAsset,
+    this.symbol,
     required this.child,
     this.iconColor,
     this.iconBackgroundColor,
     this.onTap,
     this.onLongPress,
     super.key,
-  }) : _layout = _Layout.row;
+  }) : assert((iconAsset == null) != (symbol == null)),
+       _layout = _Layout.row;
 
   const AppCategoryCard.stacked({
-    required this.iconAsset,
+    required String this.iconAsset,
     required this.child,
     this.iconColor,
     this.iconBackgroundColor,
     this.onTap,
     this.onLongPress,
     super.key,
-  }) : _layout = _Layout.stacked;
+  }) : symbol = null,
+       _layout = _Layout.stacked;
 
-  final String iconAsset;
+  final String? iconAsset;
+  final String? symbol;
   final Widget child;
   final Color? iconColor;
   final Color? iconBackgroundColor;
@@ -49,7 +54,9 @@ class AppCategoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final foreground = iconColor ?? colors.tertiary;
     final icon = Container(
       width: AppSizes.size40,
       height: AppSizes.size40,
@@ -58,16 +65,22 @@ class AppCategoryCard extends StatelessWidget {
         color: iconBackgroundColor ?? colors.surfaceContainer,
         borderRadius: BorderRadius.circular(AppRadiuses.radius12),
       ),
-      child: SvgPicture.asset(
-        iconAsset,
-        width: AppSizes.size24,
-        height: AppSizes.size24,
-        colorFilter: ColorFilter.mode(
-          iconColor ?? colors.tertiary,
-          BlendMode.srcIn,
+      child: switch (symbol) {
+        final sign? => FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            sign,
+            style: theme.textTheme.titleMedium?.copyWith(color: foreground),
+          ),
         ),
-        excludeFromSemantics: true,
-      ),
+        null => SvgPicture.asset(
+          iconAsset!,
+          width: AppSizes.size24,
+          height: AppSizes.size24,
+          colorFilter: ColorFilter.mode(foreground, BlendMode.srcIn),
+          excludeFromSemantics: true,
+        ),
+      },
     );
 
     final content = Padding(

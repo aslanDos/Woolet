@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1254">
+<defs>
+<linearGradient id="cream" x2=".18" y2="1"><stop offset="0" stop-color="#fcf6f0"/><stop offset=".33" stop-color="#fce9da"/><stop offset=".65" stop-color="#faddc9"/><stop offset="1" stop-color="#f4bea0"/></linearGradient>
+<radialGradient id="coat" cx=".53" cy=".36" r=".51" gradientTransform="rotate(-20 .53 .36) translate(0 .101) scale(1 .72)"><stop offset="0" stop-color="#fb6002"/><stop offset=".32" stop-color="#fd6b04"/><stop offset=".62" stop-color="#fc7d08"/><stop offset=".84" stop-color="#fc961a"/><stop offset="1" stop-color="#fba51a"/></radialGradient>
+<linearGradient id="ink" x2=".4" y2="1"><stop offset="0" stop-color="#59342b"/><stop offset="1" stop-color="#220e0a"/></linearGradient>
+</defs>
+<path fill="url(#coat)" d="M154 794C177 628 321 459 470 398C587 260 746 198 654 355Q899 325 1043 571Q1063 595 1107 622C1132 661 1040 984 605 1034Q182 1036 154 794Z"/>
+<path fill="url(#cream)" d="M193 771C177 735 400 654 588 711Q711 749 773 686C874 598 956 625 1016 620C1119 612 1142 598 1094 729C1035 882 834 965 589 956Q302 949 193 771Z"/>
+<path fill="#2e1710" d="M480 703C440 693 508 608 570 600C643 589 699 695 626 668Q558 621 501 693Q492 704 480 703M810 634C791 609 858 542 905 554C967 562 1006 648 947 619Q890 577 838 640Q818 656 810 634"/>
+<path fill="url(#ink)" d="M722 680C736 663 802 657 809 674Q817 701 781 726C754 739 705 699 722 680Z"/>
+</svg>

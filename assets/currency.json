@@ -1,0 +1,17 @@
+[
+  {"name": "Казахстанский тенге", "code": "KZT", "symbol": "₸"},
+  {"name": "Доллар США", "code": "USD", "symbol": "$"},
+  {"name": "Евро", "code": "EUR", "symbol": "€"},
+  {"name": "Российский рубль", "code": "RUB", "symbol": "₽"},
+  {"name": "Британский фунт стерлингов", "code": "GBP", "symbol": "£"},
+  {"name": "Китайский юань", "code": "CNY", "symbol": "¥"},
+  {"name": "Японская иена", "code": "JPY", "symbol": "¥"},
+  {"name": "Швейцарский франк", "code": "CHF", "symbol": "Fr"},
+  {"name": "Канадский доллар", "code": "CAD", "symbol": "$"},
+  {"name": "Австралийский доллар", "code": "AUD", "symbol": "$"},
+  {"name": "Турецкая лира", "code": "TRY", "symbol": "₺"},
+  {"name": "Индийская рупия", "code": "INR", "symbol": "₹"},
+  {"name": "Южнокорейская вона", "code": "KRW", "symbol": "₩"},
+  {"name": "Украинская гривна", "code": "UAH", "symbol": "₴"},
+  {"name": "Тайский бат", "code": "THB", "symbol": "฿"}
+]

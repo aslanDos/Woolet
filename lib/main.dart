@@ -9,6 +9,7 @@ import 'package:woolet/app/theme/app_theme_cubit.dart';
 import 'package:woolet/features/account/cubit/accounts_cubit.dart';
 import 'package:woolet/features/budget/cubit/budgets_cubit.dart';
 import 'package:woolet/features/category/cubit/categories_cubit.dart';
+import 'package:woolet/features/currency/cubit/currencies_cubit.dart';
 import 'package:woolet/features/transaction/cubit/transactions_cubit.dart';
 
 Future<void> main() async {
@@ -29,6 +30,7 @@ Future<void> main() async {
         BlocProvider(create: (_) => getIt<AppThemeCubit>()),
         BlocProvider(create: (_) => getIt<AccountsCubit>()),
         BlocProvider(create: (_) => getIt<CategoriesCubit>()),
+        BlocProvider(create: (_) => getIt<CurrenciesCubit>()),
         BlocProvider(create: (_) => getIt<BudgetsCubit>()),
         BlocProvider(create: (_) => getIt<TransactionsCubit>()),
       ],

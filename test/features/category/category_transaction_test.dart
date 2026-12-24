@@ -120,6 +120,26 @@ void main() {
 
       final originalId = transactions.state.transactions.single.id;
       expect(accounts.state.accounts.single.balanceMinor, 30000);
+
+      // On short screens the list scrolls behind the fixed add button.
+      await tester.binding.setSurfaceSize(const Size(360, 480));
+      await tester.pumpAndSettle();
+      final list = find.byType(ListView);
+      final addButton = find.byTooltip('Добавить операцию');
+      final buttonTop = tester.getTopLeft(addButton).dy;
+      expect(
+        tester.getBottomLeft(list).dy,
+        tester.getBottomLeft(find.byType(HomePage)).dy,
+      );
+      await tester.drag(list, const Offset(0, -500));
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(addButton).dy, buttonTop);
+      expect(
+        tester.getBottomLeft(find.byKey(ValueKey(originalId))).dy,
+        lessThan(buttonTop),
+      );
+      await tester.binding.setSurfaceSize(const Size(420, 1000));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Сегодня · Рабочая карта'));
       await tester.pumpAndSettle();
       expect(find.text('Редактировать транзакцию'), findsOneWidget);
